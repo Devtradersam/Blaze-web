@@ -31,6 +31,72 @@ if (isset($_GET['logout'])) {
 }
 $loggedIn = !empty($_SESSION['admin_authenticated']);
 $csrf = csrf_token();
+$updateError = '';
+if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['create_update', 'toggle_update', 'delete_update'], true)) {
+    if (!csrf_valid($_POST['csrf_token'] ?? null)) {
+        $updateError = 'This form expired. Refresh and try again.';
+    } else {
+        $pdo = db();
+        $action = (string)$_POST['action'];
+        if ($action === 'create_update') {
+            $title = trim((string)($_POST['title'] ?? ''));
+            $body = trim((string)($_POST['body'] ?? ''));
+            if ($title === '' || mb_strlen($title) > 140 || $body === '' || mb_strlen($body) > 12000) {
+                $updateError = 'Add a title (up to 140 characters) and update text (up to 12,000 characters).';
+            } else {
+                $imagePath = null;
+                $upload = $_FILES['image'] ?? null;
+                if (is_array($upload) && ($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                    if (($upload['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int)($upload['size'] ?? 0) > 5 * 1024 * 1024) {
+                        $updateError = 'The image could not be uploaded. Choose an image under 5 MB.';
+                    } else {
+                        $imageInfo = @getimagesize((string)$upload['tmp_name']);
+                        $mime = is_array($imageInfo) ? (string)($imageInfo['mime'] ?? '') : '';
+                        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
+                        if (!isset($extensions[$mime])) {
+                            $updateError = 'Use a JPG, PNG, or WebP image.';
+                        } else {
+                            $uploadDir = dirname(__DIR__) . '/uploads/updates';
+                            if (!is_dir($uploadDir) && !mkdir($uploadDir, 0750, true) && !is_dir($uploadDir)) {
+                                $updateError = 'The image folder is not writable on the server.';
+                            } else {
+                                $filename = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+                                if (!move_uploaded_file((string)$upload['tmp_name'], $uploadDir . '/' . $filename)) {
+                                    $updateError = 'The image could not be saved. Please try again.';
+                                } else {
+                                    $imagePath = 'uploads/updates/' . $filename;
+                                }
+                            }
+                        }
+                    }
+                }
+                if ($updateError === '') {
+                    $stmt = $pdo->prepare('INSERT INTO updates (title, body, image_path) VALUES (:title, :body, :image_path)');
+                    $stmt->execute([':title' => $title, ':body' => $body, ':image_path' => $imagePath]);
+                    header('Location: ./#updates');
+                    exit;
+                }
+            }
+        } elseif ($action === 'toggle_update') {
+            $stmt = $pdo->prepare('UPDATE updates SET published = CASE WHEN published = 1 THEN 0 ELSE 1 END WHERE id = :id');
+            $stmt->execute([':id' => (int)($_POST['id'] ?? 0)]);
+            header('Location: ./#updates');
+            exit;
+        } else {
+            $stmt = $pdo->prepare('SELECT image_path FROM updates WHERE id = :id');
+            $stmt->execute([':id' => (int)($_POST['id'] ?? 0)]);
+            $imagePath = $stmt->fetchColumn();
+            $delete = $pdo->prepare('DELETE FROM updates WHERE id = :id');
+            $delete->execute([':id' => (int)($_POST['id'] ?? 0)]);
+            if (is_string($imagePath) && str_starts_with($imagePath, 'uploads/updates/')) {
+                $file = dirname(__DIR__) . '/' . $imagePath;
+                if (is_file($file)) unlink($file);
+            }
+            header('Location: ./#updates');
+            exit;
+        }
+    }
+}
 if ($loggedIn && isset($_GET['export'])) {
     $rows = db()->query('SELECT id, name, phone, email, community, hub, involvement, created_at FROM registrations ORDER BY created_at DESC, id DESC')->fetchAll();
     header('Content-Type: text/csv; charset=utf-8');
@@ -46,8 +112,10 @@ $registrations = [];
 $total = $today = $hubCounts = [];
 $hubFilter = trim((string)($_GET['hub'] ?? ''));
 $query = trim((string)($_GET['q'] ?? ''));
+$updates = [];
 if ($loggedIn) {
     $pdo = db();
+    $updates = $pdo->query('SELECT id, title, body, image_path, published, created_at FROM updates ORDER BY created_at DESC, id DESC')->fetchAll();
     $total = (int)$pdo->query('SELECT COUNT(*) FROM registrations')->fetchColumn();
     $today = (int)$pdo->query("SELECT COUNT(*) FROM registrations WHERE date(created_at, 'localtime') = date('now', 'localtime')")->fetchColumn();
     $hubCounts = $pdo->query('SELECT hub, COUNT(*) AS total FROM registrations GROUP BY hub ORDER BY total DESC')->fetchAll();
@@ -63,8 +131,12 @@ function adminDate(string $date): string { $time = strtotime($date . ' UTC'); re
 <?php if (!$loggedIn): ?>
 <main class="login-wrap"><a class="login-brand" href="../"><img src="../assets/blaze-logo.jpeg" alt=""><span>BLAZE<span>.</span></span></a><div class="login-card"><div class="eyebrow">TEAM WORKSPACE</div><h1>Welcome<br>back.</h1><p>Sign in to view BLAZE registrations.</p><?php if (!$passwordConfigured): ?><div class="notice">Admin access is not configured yet. Set the <code>BLAZE_ADMIN_PASSWORD</code> environment variable on your server.</div><?php endif; ?><?php if ($loginError): ?><div class="error-message"><?= e($loginError) ?></div><?php endif; ?><form method="post"><input type="hidden" name="action" value="login"><input type="hidden" name="csrf_token" value="<?= e($csrf) ?>"><label>ADMIN PASSWORD<input type="password" name="password" required autocomplete="current-password" autofocus></label><button class="button" type="submit">Sign in <span>↗</span></button></form><a class="back-link" href="../">← Back to BLAZE</a></div><p class="login-foot">PRIVATE TEAM ACCESS · BLAZE 2026</p></main>
 <?php else: ?>
-<header class="dash-header"><a class="dash-brand" href="../"><img src="../assets/blaze-logo.jpeg" alt=""><span>BLAZE<span>.</span></span></a><div class="header-right"><span class="secure-label"><i></i> PRIVATE TEAM VIEW</span><a href="?logout=1" class="logout">Sign out ↗</a></div></header>
+<header class="dash-header"><a class="dash-brand" href="../"><img src="../assets/blaze-logo.jpeg" alt=""><span>BLAZE<span>.</span></span></a><div class="header-right"><span class="secure-label"><i></i> PRIVATE TEAM VIEW</span><a href="#updates" class="logout">What's new</a><a href="?logout=1" class="logout">Sign out ↗</a></div></header>
 <main class="dashboard"><div class="dash-top"><div><div class="eyebrow">BLAZE · TEAM DASHBOARD</div><h1>Registrations<span>.</span></h1><p>People ready to learn, contribute and grow with the community.</p></div><a class="export-button" href="?export=1">↓ <span>Export CSV</span></a></div>
+<section class="updates-admin" id="updates"><div class="updates-admin-heading"><div><div class="eyebrow">PUBLIC NEWS</div><h2>What's new</h2><p>Share announcements, photos and progress with the BLAZE community.</p></div><a href="../whats-new.php" target="_blank" rel="noopener">View public page ↗</a></div>
+<?php if ($updateError): ?><div class="error-message update-error"><?= e($updateError) ?></div><?php endif; ?>
+<form class="update-form" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="create_update"><label>UPDATE TITLE<input type="text" name="title" maxlength="140" required placeholder="e.g. Our first hub meetup"></label><label>WRITE-UP<textarea name="body" rows="6" maxlength="12000" required placeholder="Share what's happening…"></textarea></label><label class="update-image-label">ADD A PHOTO <span>JPG, PNG or WebP · up to 5 MB</span><input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label><button type="submit" class="publish-button">Publish update <span>↗</span></button></form>
+<div class="managed-updates"><div class="managed-updates-title">PUBLISHED AND DRAFT UPDATES <span><?= count($updates) ?></span></div><?php if (!$updates): ?><p class="empty-note">No updates yet. Your first published update will appear here.</p><?php else: foreach ($updates as $update): ?><article class="managed-update"><?php if ($update['image_path']): ?><img src="../<?= e($update['image_path']) ?>" alt="" class="managed-update-image"><?php endif; ?><div class="managed-update-copy"><span class="managed-update-status <?= (int)$update['published'] === 1 ? 'is-published' : '' ?>"><?= (int)$update['published'] === 1 ? 'PUBLISHED' : 'HIDDEN' ?></span><h3><?= e($update['title']) ?></h3><p><?= e(mb_strimwidth((string)$update['body'], 0, 180, '…')) ?></p></div><div class="managed-update-actions"><form method="post"><input type="hidden" name="csrf_token" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="toggle_update"><input type="hidden" name="id" value="<?= (int)$update['id'] ?>"><button type="submit"><?= (int)$update['published'] === 1 ? 'Unpublish' : 'Publish' ?></button></form><form method="post" onsubmit="return confirm('Delete this update permanently?')"><input type="hidden" name="csrf_token" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="delete_update"><input type="hidden" name="id" value="<?= (int)$update['id'] ?>"><button type="submit" class="delete-update">Delete</button></form></div></article><?php endforeach; endif; ?></div></section>
 <section class="metric-grid"><article class="metric metric-dark"><span>TOTAL REGISTRATIONS</span><strong><?= number_format($total) ?></strong><small>All submissions received</small><b class="metric-mark">↗</b></article><article class="metric"><span>RECEIVED TODAY</span><strong><?= number_format($today) ?></strong><small>New registrations today</small><b class="metric-mark">✳</b></article><article class="metric"><span>HUBS REPRESENTED</span><strong><?= count($hubCounts) ?></strong><small>With at least one registration</small><b class="metric-mark">⌘</b></article></section>
 <section class="hub-summary"><div class="summary-head"><div><div class="eyebrow">COMMUNITY SNAPSHOT</div><h2>Interest by hub</h2></div><span><?= count($hubCounts) ?> active <?= count($hubCounts) === 1 ? 'hub' : 'hubs' ?></span></div><?php if (!$hubCounts): ?><p class="empty-note">Hub interest will show here when registrations come in.</p><?php else: $maxHub = max(array_map(static fn($r) => (int)$r['total'], $hubCounts)); ?><div class="hub-bars"><?php foreach ($hubCounts as $item): ?><div class="hub-bar-row"><span><?= e($item['hub']) ?></span><div class="bar-track"><i style="width:<?= max(5, (int)round(((int)$item['total'] / $maxHub) * 100)) ?>%"></i></div><strong><?= (int)$item['total'] ?></strong></div><?php endforeach; ?></div><?php endif; ?></section>
 <section class="people-section"><div class="people-heading"><div><div class="eyebrow">THE PEOPLE</div><h2>Latest registrations</h2></div><span><?= count($registrations) ?> shown<?= $total > 250 ? ' · latest 250' : '' ?></span></div><form class="filters" method="get"><label class="search-box"><span>⌕</span><input type="search" name="q" value="<?= e($query) ?>" placeholder="Search name, phone, email…"></label><select name="hub"><option value="">All hubs</option><?php foreach (['Arts & Creativity','Innovation & Tech','Financial Literacy','Real Estate','Trade & Commerce',"I'm still exploring"] as $option): ?><option value="<?= e($option) ?>" <?= $hubFilter === $option ? 'selected' : '' ?>><?= e($option) ?></option><?php endforeach; ?></select><button type="submit">Filter</button><?php if ($hubFilter || $query): ?><a href="./">Clear</a><?php endif; ?></form>

@@ -19,4 +19,6 @@ Open `http://127.0.0.1:8000` for the public site and `http://127.0.0.1:8000/admi
 
 Deploy the folder to a PHP host with PDO SQLite. Configure `BLAZE_ADMIN_PASSWORD` in the host's environment and ensure PHP can write to `storage`. Apache deployments are protected by `storage/.htaccess`. For Nginx or another server, configure the web server to deny direct requests to `/storage/` (for example, `location ^~ /storage/ { deny all; }`). Serve the admin and registration pages over HTTPS. Back up `storage/blaze.sqlite` regularly; it contains the submitted registration details.
 
-The registration dashboard supports hub and text filters plus CSV export. There are no payment details or invented contact channels on the public site; visitors who want to support the vision can register that interest and the team can follow up.
+The registration dashboard supports hub and text filters plus CSV export. From the same admin dashboard, the team can publish, unpublish, and remove community updates, with an optional JPG, PNG, or WebP photo (up to 5 MB). Public updates appear on `/whats-new.php`; the homepage's animated “Check what's new” robot links to that page. Keep `uploads/updates` writable by PHP so image uploads can be saved.
+
+There are no payment details or invented contact channels on the public site; visitors who want to support the vision can register that interest and the team can follow up.
