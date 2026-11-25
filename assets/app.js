@@ -12,11 +12,6 @@
     }));
   }
 
-  document.querySelectorAll('[data-hub]').forEach(card => card.addEventListener('click', () => {
-    const hub = document.querySelector('#registration-form select[name="hub"]');
-    if (hub) hub.value = card.dataset.hub;
-  }));
-
   const form = document.querySelector('#registration-form');
   if (form) {
     const status = form.querySelector('.form-status');

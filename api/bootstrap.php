@@ -10,41 +10,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     }
     session_start();
 }
-
-function db(): PDO
-{
-    static $pdo;
-    if ($pdo instanceof PDO) return $pdo;
-    $dir = dirname(__DIR__) . '/storage';
-    if (!is_dir($dir) && !mkdir($dir, 0770, true) && !is_dir($dir)) {
-        throw new RuntimeException('Could not create the storage directory.');
-    }
-    $pdo = new PDO('sqlite:' . $dir . '/blaze.sqlite', null, null, [
-        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    ]);
-    $pdo->exec('PRAGMA foreign_keys = ON');
-    $pdo->exec('PRAGMA journal_mode = WAL');
-    $pdo->exec('CREATE TABLE IF NOT EXISTS registrations (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        name TEXT NOT NULL,
-        phone TEXT NOT NULL,
-        email TEXT,
-        community TEXT,
-        hub TEXT NOT NULL,
-        involvement TEXT NOT NULL,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )');
-    $pdo->exec('CREATE TABLE IF NOT EXISTS updates (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        body TEXT NOT NULL,
-        image_path TEXT,
-        published INTEGER NOT NULL DEFAULT 1,
-        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-    )');
-    return $pdo;
-}
+require_once dirname(__DIR__) . '/db.php';
 
 function csrf_token(): string
 {
@@ -60,12 +26,4 @@ function csrf_valid(?string $token): bool
 function e(?string $value): string
 {
     return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-}
-
-function require_admin(): void
-{
-    if (empty($_SESSION['admin_authenticated'])) {
-        header('Location: /admin/');
-        exit;
-    }
 }
