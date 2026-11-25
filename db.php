@@ -3,12 +3,12 @@ declare(strict_types=1);
 
 /* Enter the MySQL details shown in Hostinger hPanel → Databases → Management. */
 const BLAZE_DB_HOST = 'localhost';
-const BLAZE_DB_NAME = 'YOUR_DATABASE_NAME';
-const BLAZE_DB_USER = 'YOUR_DATABASE_USER';
-const BLAZE_DB_PASS = 'YOUR_DATABASE_PASSWORD';
+const BLAZE_DB_NAME = 'u860908648_blazedatabase';
+const BLAZE_DB_USER = 'u860908648_blazeweb';
+const BLAZE_DB_PASS = '07039009944Oye';
 
 /* Set a long, private password for /admin.php. */
-const BLAZE_ADMIN_PASSWORD = 'CHANGE_THIS_TO_A_LONG_PRIVATE_PASSWORD';
+const BLAZE_ADMIN_PASSWORD = 'Blazeleaders11*';
 
 date_default_timezone_set('Africa/Lagos');
 
