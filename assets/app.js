@@ -102,18 +102,26 @@
     form.addEventListener('submit', async event => {
       event.preventDefault();
       status.textContent = 'Sending your registration…';
-      status.classList.remove('error');
+      status.classList.remove('error', 'success');
       submit.disabled = true;
       try {
         const response = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
-        const result = await response.json();
+        const body = await response.text();
+        let result;
+        try {
+          result = JSON.parse(body);
+        } catch {
+          throw new Error('We could not confirm your registration. Please refresh the page and try again.');
+        }
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
-        status.textContent = result.message;
+        status.textContent = result.message || 'Thanks for registering! Your registration has been received.';
+        status.classList.add('success');
         form.reset();
         const token = form.querySelector('[name="csrf_token"]');
         if (token && result.csrf_token) token.value = result.csrf_token;
       } catch (error) {
         status.textContent = error.message || 'Something went wrong. Please try again.';
+        status.classList.remove('success');
         status.classList.add('error');
       } finally {
         submit.disabled = false;
