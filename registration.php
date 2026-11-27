@@ -35,5 +35,5 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
   </section>
 </main>
 <footer class="site-footer"><a class="footer-brand" href="./"><img src="assets/blaze-logo.jpeg" alt=""><span>BLAZE<span class="brand-period">.</span></span></a><p>A community of possibility.<br>RCCG Oyo 12 · YAYA</p><a class="back-top" href="./">BACK TO BLAZE ↗</a><div class="footer-line"></div><span class="copyright">© 2026 BLAZE · BUILT WITH PURPOSE</span></footer>
-<script src="assets/app.js?v=20261127-2" defer></script>
+<script src="assets/app.js?v=20261127-3" defer></script>
 </body></html>

@@ -1,6 +1,6 @@
 # BLAZE welcome email setup on Hostinger
 
-After saving a registration, the site sends a welcome email with the WhatsApp invite configured for the selected hub. If that hub's invite is blank, the email says the team will share it later. SMTP failures do not discard registrations. They are recorded in `logs/mail-errors.log` on the server; the `logs/` directory must be writable by PHP, and its `.htaccess` denies browser access to the log.
+After saving a registration, the site sends a welcome email with the WhatsApp invite configured for the selected hub. If that hub's invite is blank, the email says the team will share it later. SMTP failures do not discard registrations. They are recorded in `logs/mail-errors.log` on the server; the `logs/` directory must be writable by PHP, and its `.htaccess` denies browser access to the log. On successful registration, the form displays: “Thank you for your participation. Complete your registration by checking your email.”
 
 ## 1. Create or confirm the sending mailbox
 
