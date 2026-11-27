@@ -41,7 +41,7 @@ try {
     require_once __DIR__ . '/welcome-email.php';
     $welcomeSent = send_registration_welcome_email($name, $email, $hub);
     $message = $welcomeSent
-        ? 'You’re on the list. Check your inbox for a welcome message and your hub details.'
+        ? 'Thanks for registering! Please check your mailbox for further instructions.'
         : 'Your registration was received, but we could not send the welcome email just now. Please contact the BLAZE team.';
     respond(201, ['ok' => true, 'message' => $message]);
 } catch (Throwable $error) {
