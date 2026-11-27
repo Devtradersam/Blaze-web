@@ -40,11 +40,12 @@ try {
     $stmt->execute([':name' => $name, ':phone' => $phone, ':email' => $email ?: null, ':community' => $community ?: null, ':hub' => $hub, ':involvement' => $involvement]);
     $_SESSION['last_registration'] = $now;
     require_once __DIR__ . '/welcome-email.php';
-    $welcomeSent = send_registration_welcome_email($name, $email, $hub);
+    $emailResult = send_registration_welcome_email($name, $email, $hub);
     respond(201, [
         'ok' => true,
         'registration_received' => true,
-        'email_sent' => $welcomeSent,
+        'email_sent' => $emailResult['sent'],
+        'email_error' => $emailResult['error'],
         'message' => 'Thank you for your participation. Complete registration by checking email.',
     ]);
 } catch (Throwable $error) {

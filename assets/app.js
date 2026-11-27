@@ -114,7 +114,11 @@
           throw new Error('We could not confirm your registration. Please refresh the page and try again.');
         }
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
-        status.textContent = 'Thank you for your participation. Complete registration by checking email.';
+        const emailFailed = result.email_sent === false;
+        status.textContent = emailFailed
+          ? `Thank you for your participation. Your registration was saved, but the welcome email could not be sent. ${result.email_error || 'Please contact the BLAZE team.'}`
+          : 'Thank you for your participation. Complete registration by checking email.';
+        status.classList.toggle('error', emailFailed);
         status.classList.add('success');
         form.reset();
         const token = form.querySelector('[name="csrf_token"]');

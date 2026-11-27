@@ -59,7 +59,7 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
     <p>A community of possibility.<br>RCCG Oyo 12 · YAYA</p><a class="back-top" href="./">BACK TO BLAZE ↗</a>
     <div class="footer-line"></div><span class="copyright">© 2026 BLAZE · BUILT WITH PURPOSE</span>
   </footer>
-  <script src="assets/app.js?v=20261127-4" defer></script>
+  <script src="assets/app.js?v=20261127-5" defer></script>
 </body>
 
 </html>

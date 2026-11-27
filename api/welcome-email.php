@@ -22,7 +22,7 @@ function blaze_mail_log(string $message): void
     }
 }
 
-function send_registration_welcome_email(string $name, string $email, string $hub): bool
+function send_registration_welcome_email(string $name, string $email, string $hub): array
 {
     $settings = blaze_registration_settings();
     $smtp = $settings['smtp'] ?? [];
@@ -31,7 +31,7 @@ function send_registration_welcome_email(string $name, string $email, string $hu
     if (!is_file($autoload) || empty($smtp['host']) || empty($smtp['username']) || empty($smtp['password'])
         || str_contains((string)$smtp['password'], 'REPLACE_WITH_') || empty($smtp['from_email'])) {
         blaze_mail_log('Email not sent: SMTP settings or vendor/autoload.php are missing or incomplete.');
-        return false;
+        return ['sent' => false, 'error' => 'Mail setup is incomplete. Check the server SMTP settings and PHPMailer installation.'];
     }
 
     $links = $settings['whatsapp_links'] ?? [];
@@ -82,13 +82,25 @@ function send_registration_welcome_email(string $name, string $email, string $hu
             . '<p style="margin-top:28px">The BLAZE team</p></div></body></html>';
         $mail->AltBody = "Welcome to BLAZE, {$name}.\n\nWe're glad you're joining our community.\n\n{$plainJoin}\n\nThe BLAZE team";
         $mail->send();
-        return true;
+        return ['sent' => true, 'error' => null];
     } catch (Throwable $error) {
         $details = $error->getMessage();
         foreach ([(string)($smtp['username'] ?? ''), (string)($smtp['password'] ?? ''), (string)($smtp['from_email'] ?? ''), $email] as $privateValue) {
             if ($privateValue !== '') $details = str_replace($privateValue, '[redacted]', $details);
         }
         blaze_mail_log('Welcome email failed: ' . $details);
-        return false;
+        $lowerDetails = strtolower($details);
+        if (str_contains($lowerDetails, 'authenticat') || str_contains($lowerDetails, 'credentials')) {
+            $publicError = 'SMTP authentication failed. Verify the mailbox username and password.';
+        } elseif (str_contains($lowerDetails, 'connect') || str_contains($lowerDetails, 'timed out') || str_contains($lowerDetails, 'timeout')) {
+            $publicError = 'Could not connect to the SMTP server. Check the SMTP host, port, and SSL/TLS settings.';
+        } elseif (str_contains($lowerDetails, 'sender') || str_contains($lowerDetails, 'from address') || str_contains($lowerDetails, 'not allowed to send')) {
+            $publicError = 'The SMTP server rejected the sender. Check that the From address is an authorized mailbox.';
+        } elseif (str_contains($lowerDetails, 'recipient') || str_contains($lowerDetails, 'mailbox unavailable')) {
+            $publicError = 'The recipient address was rejected. Verify the submitted email address.';
+        } else {
+            $publicError = 'The SMTP server rejected the message. Check logs/mail-errors.log for technical details.';
+        }
+        return ['sent' => false, 'error' => $publicError];
     }
 }
