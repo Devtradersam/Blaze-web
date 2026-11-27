@@ -25,7 +25,7 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
     <form id="registration-form" class="registration-form" action="api/register.php" method="post">
       <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
       <div class="form-row"><label>YOUR NAME<input name="name" autocomplete="name" placeholder="e.g. Tolu Adebayo" required maxlength="100"></label><label>PHONE NUMBER<input name="phone" autocomplete="tel" type="tel" placeholder="e.g. 080 1234 5678" required maxlength="30"></label></div>
-      <label>EMAIL ADDRESS <span class="optional">OPTIONAL</span><input name="email" autocomplete="email" type="email" placeholder="you@example.com" maxlength="254"></label>
+      <label>EMAIL ADDRESS<input name="email" autocomplete="email" type="email" placeholder="you@example.com" required maxlength="254"></label>
       <div class="form-row"><label>YOUR AREA / COMMUNITY<input name="community" placeholder="Where are you based?" maxlength="100"></label><label>CHOOSE A HUB<select name="hub" required><option value="">Select a hub</option><?php foreach ($hubs as $hub): ?><option value="<?= e($hub) ?>" <?= $selectedHub === $hub ? 'selected' : '' ?>><?= e($hub) ?></option><?php endforeach; ?></select></label></div>
       <label>HOW WOULD YOU LIKE TO GET INVOLVED?<select name="involvement" required><option value="">Choose one</option><?php foreach ($ways as $way): ?><option value="<?= e($way) ?>" <?= $selectedWay === $way ? 'selected' : '' ?>><?= e($way) ?></option><?php endforeach; ?></select></label>
       <label class="consent"><input type="checkbox" name="consent" value="yes" required><span>I agree to be contacted by the BLAZE team about my registration.</span></label>

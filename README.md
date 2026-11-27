@@ -12,6 +12,10 @@
 
 The app uses MySQL through `db.php`; it does not create a database or tables automatically. The schema file is intended to be run in phpMyAdmin. The site and admin page use the same MySQL connection.
 
+## Registration welcome email
+
+The registration form requires a valid email address and sends a hub-specific welcome message through SMTP after saving the registration. Copy `registration-settings.example.php` to `registration-settings.php`, add the sending mailbox credentials and WhatsApp invite links, and upload the generated `vendor/` directory with the site files. `registration-settings.php` and `vendor/` are excluded from Git; upload the private settings file separately. See [HOSTINGER_WELCOME_EMAIL_SETUP.md](HOSTINGER_WELCOME_EMAIL_SETUP.md) for the Hostinger steps and exact hub-link fields.
+
 ## Pages
 
 - Public site: your domain

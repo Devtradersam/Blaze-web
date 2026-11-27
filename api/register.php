@@ -30,7 +30,7 @@ $ways = ['Learn and grow', 'Share my skills', 'Join a project', "I'd like to sup
 $digits = preg_replace('/\D+/', '', $phone) ?? '';
 if (mb_strlen($name) < 2 || mb_strlen($name) > 100) respond(422, ['ok' => false, 'message' => 'Please enter your name (2–100 characters).']);
 if (strlen($digits) < 7 || strlen($digits) > 15) respond(422, ['ok' => false, 'message' => 'Please enter a valid phone number.']);
-if ($email !== '' && (strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL))) respond(422, ['ok' => false, 'message' => 'Please check your email address.']);
+if ($email === '' || strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) respond(422, ['ok' => false, 'message' => 'Please enter a valid email address so we can send your welcome message.']);
 if (mb_strlen($community) > 100 || !in_array($hub, $hubs, true) || !in_array($involvement, $ways, true)) respond(422, ['ok' => false, 'message' => 'Please check the hub and involvement selections.']);
 if (($_POST['consent'] ?? '') !== 'yes') respond(422, ['ok' => false, 'message' => 'Please agree to be contacted so we can follow up.']);
 
@@ -38,7 +38,12 @@ try {
     $stmt = db()->prepare('INSERT INTO registrations (name, phone, email, community, hub, involvement) VALUES (:name, :phone, :email, :community, :hub, :involvement)');
     $stmt->execute([':name' => $name, ':phone' => $phone, ':email' => $email ?: null, ':community' => $community ?: null, ':hub' => $hub, ':involvement' => $involvement]);
     $_SESSION['last_registration'] = $now;
-    respond(201, ['ok' => true, 'message' => 'You’re on the list. Thanks for taking your next step with BLAZE.']);
+    require_once __DIR__ . '/welcome-email.php';
+    $welcomeSent = send_registration_welcome_email($name, $email, $hub);
+    $message = $welcomeSent
+        ? 'You’re on the list. Check your inbox for a welcome message and your hub details.'
+        : 'Your registration was received, but we could not send the welcome email just now. Please contact the BLAZE team.';
+    respond(201, ['ok' => true, 'message' => $message]);
 } catch (Throwable $error) {
     error_log('BLAZE registration failed: ' . $error->getMessage());
     respond(500, ['ok' => false, 'message' => 'We could not save your registration. Please try again shortly.']);

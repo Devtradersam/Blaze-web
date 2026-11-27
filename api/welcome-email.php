@@ -1,0 +1,81 @@
+<?php
+declare(strict_types=1);
+
+function blaze_registration_settings(): array
+{
+    static $settings;
+    if (is_array($settings ?? null)) return $settings;
+
+    $path = dirname(__DIR__) . '/registration-settings.php';
+    $loaded = is_file($path) ? require $path : [];
+    $settings = is_array($loaded) ? $loaded : [];
+    return $settings;
+}
+
+function send_registration_welcome_email(string $name, string $email, string $hub): bool
+{
+    $settings = blaze_registration_settings();
+    $smtp = $settings['smtp'] ?? [];
+    $autoload = dirname(__DIR__) . '/vendor/autoload.php';
+
+    if (!is_file($autoload) || empty($smtp['host']) || empty($smtp['username']) || empty($smtp['password'])
+        || str_contains((string)$smtp['password'], 'REPLACE_WITH_') || empty($smtp['from_email'])) {
+        error_log('BLAZE welcome email is not configured: check registration-settings.php and vendor/autoload.php.');
+        return false;
+    }
+
+    require_once $autoload;
+
+    $links = $settings['whatsapp_links'] ?? [];
+    $invite = trim((string)($links[$hub] ?? ''));
+    if ($invite !== '') {
+        $parts = parse_url($invite);
+        if (($parts['scheme'] ?? '') !== 'https' || ($parts['host'] ?? '') !== 'chat.whatsapp.com') {
+            error_log('BLAZE WhatsApp invite ignored because it is not a valid chat.whatsapp.com HTTPS link.');
+            $invite = '';
+        }
+    }
+
+    $safeName = htmlspecialchars($name, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $safeHub = htmlspecialchars($hub, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $joinSection = $invite !== ''
+        ? '<p>Your hub: <strong>' . $safeHub . '</strong></p><p><a href="' . htmlspecialchars($invite, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '">Join your WhatsApp hub</a></p>'
+        : '<p>Your hub: <strong>' . $safeHub . '</strong></p><p>The WhatsApp invite for this hub is not available yet. The BLAZE team will share it with you soon.</p>';
+
+    $plainJoin = $invite !== ''
+        ? "Your hub: {$hub}\nJoin your WhatsApp hub: {$invite}"
+        : "Your hub: {$hub}\nThe WhatsApp invite is not available yet. The BLAZE team will share it with you soon.";
+
+    try {
+        $mail = new PHPMailer\PHPMailer\PHPMailer(true);
+        $mail->isSMTP();
+        $mail->Host = (string)$smtp['host'];
+        $mail->SMTPAuth = true;
+        $mail->Username = (string)$smtp['username'];
+        $mail->Password = (string)$smtp['password'];
+        $mail->Port = (int)($smtp['port'] ?? 465);
+        $encryption = strtolower((string)($smtp['encryption'] ?? 'ssl'));
+        $mail->SMTPSecure = $encryption === 'tls'
+            ? PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_STARTTLS
+            : PHPMailer\PHPMailer\PHPMailer::ENCRYPTION_SMTPS;
+        $mail->CharSet = 'UTF-8';
+        $mail->setFrom((string)$smtp['from_email'], (string)($smtp['from_name'] ?? 'BLAZE Community'));
+        $mail->addAddress($email, $name);
+        $mail->Subject = 'Welcome to BLAZE — your next step starts here';
+        $mail->isHTML(true);
+        $mail->Body = '<!doctype html><html><body style="margin:0;background:#f7f5f0;font-family:Arial,sans-serif;color:#171714">'
+            . '<div style="max-width:600px;margin:32px auto;padding:36px 30px;background:#fff">'
+            . '<p style="font-size:12px;letter-spacing:3px;color:#9a6b12;font-weight:bold">BLAZE · RCCG OYO 12</p>'
+            . '<h1 style="font-size:30px;margin:24px 0 14px">Welcome, ' . $safeName . '.</h1>'
+            . '<p style="font-size:16px;line-height:1.7">We’re glad you’re joining a community where young people learn, build and create opportunities together.</p>'
+            . $joinSection
+            . '<p style="font-size:14px;line-height:1.7">We look forward to growing with you.</p>'
+            . '<p style="margin-top:28px">The BLAZE team</p></div></body></html>';
+        $mail->AltBody = "Welcome to BLAZE, {$name}.\n\nWe're glad you're joining our community.\n\n{$plainJoin}\n\nThe BLAZE team";
+        $mail->send();
+        return true;
+    } catch (Throwable $error) {
+        error_log('BLAZE welcome email failed: ' . $error->getMessage());
+        return false;
+    }
+}

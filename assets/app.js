@@ -1,4 +1,87 @@
 (() => {
+  const awardsGrid = document.querySelector('.story-grid-awards');
+  const rotationToggle = document.querySelector('.story-rotation-toggle');
+  if (awardsGrid && rotationToggle) {
+    const cards = [...awardsGrid.querySelectorAll('.story-card')];
+    const photos = cards.map(card => ({
+      src: card.querySelector('img').getAttribute('src'),
+      alt: card.querySelector('img').alt,
+      caption: card.querySelector('figcaption').textContent
+    }));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let paused = reducedMotion.matches;
+    let hovering = false;
+    let timer = null;
+    let step = 0;
+
+    const updateToggle = () => {
+      rotationToggle.setAttribute('aria-pressed', String(paused));
+      rotationToggle.setAttribute('aria-label', paused ? 'Play photo rotation' : 'Pause photo rotation');
+      rotationToggle.querySelector('.rotation-icon').textContent = paused ? '▶' : 'Ⅱ';
+      rotationToggle.querySelector('.rotation-label').textContent = paused ? 'Play photos' : 'Pause photos';
+    };
+
+    const rotatePhotos = () => {
+      step = (step + 1) % photos.length;
+      cards.forEach(card => card.classList.add('is-swapping'));
+      window.setTimeout(() => {
+        cards.forEach((card, index) => {
+          const photo = photos[(index + step) % photos.length];
+          const image = card.querySelector('img');
+          image.src = photo.src;
+          image.alt = photo.alt;
+          card.querySelector('figcaption').textContent = photo.caption;
+        });
+        window.setTimeout(() => cards.forEach(card => card.classList.remove('is-swapping')), 40);
+      }, 260);
+    };
+
+    const stopRotation = () => {
+      if (timer) window.clearInterval(timer);
+      timer = null;
+    };
+    const startRotation = () => {
+      stopRotation();
+      if (!paused && !hovering && !document.hidden) timer = window.setInterval(rotatePhotos, 4800);
+    };
+
+    rotationToggle.addEventListener('click', () => {
+      paused = !paused;
+      updateToggle();
+      startRotation();
+    });
+    if (window.matchMedia('(hover: hover)').matches) {
+      awardsGrid.addEventListener('pointerenter', () => { hovering = true; stopRotation(); });
+      awardsGrid.addEventListener('pointerleave', () => { hovering = false; startRotation(); });
+    }
+    document.addEventListener('visibilitychange', startRotation);
+    reducedMotion.addEventListener?.('change', event => {
+      if (event.matches) {
+        paused = true;
+        updateToggle();
+        stopRotation();
+      }
+    });
+    updateToggle();
+    awardsGrid.addEventListener('stories:visible', startRotation, { once: true });
+  }
+
+  const storyGrids = document.querySelectorAll('.story-grid');
+  if ('IntersectionObserver' in window && storyGrids.length) {
+    const storyObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        if (entry.target === awardsGrid) entry.target.dispatchEvent(new Event('stories:visible'));
+        storyObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    storyGrids.forEach(grid => {
+      grid.classList.add('has-motion');
+      storyObserver.observe(grid);
+    });
+  }
+
   const menuButton = document.querySelector('.menu-toggle');
   const nav = document.querySelector('.main-nav');
   if (menuButton && nav) {
