@@ -16,7 +16,7 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
   <title>Join the movement · BLAZE</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=20261127-2">
 </head><body class="registration-page">
 <header class="site-header"><a class="brand" href="./" aria-label="BLAZE home"><img src="assets/blaze-logo.jpeg" alt="BLAZE RCCG Oyo 12 Yaya"><span class="brand-word">BLAZE<span class="brand-period">.</span></span></a><nav class="main-nav"><a href="./#vision">The vision</a><a href="./#hubs">Our hubs</a><a href="whats-new.php">What's new</a><a class="nav-cta" href="./">Back to BLAZE <span>↗</span></a></nav></header>
 <main>
@@ -35,5 +35,5 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
   </section>
 </main>
 <footer class="site-footer"><a class="footer-brand" href="./"><img src="assets/blaze-logo.jpeg" alt=""><span>BLAZE<span class="brand-period">.</span></span></a><p>A community of possibility.<br>RCCG Oyo 12 · YAYA</p><a class="back-top" href="./">BACK TO BLAZE ↗</a><div class="footer-line"></div><span class="copyright">© 2026 BLAZE · BUILT WITH PURPOSE</span></footer>
-<script src="assets/app.js" defer></script>
+<script src="assets/app.js?v=20261127-2" defer></script>
 </body></html>

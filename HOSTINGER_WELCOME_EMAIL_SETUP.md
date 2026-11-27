@@ -1,6 +1,6 @@
 # BLAZE welcome email setup on Hostinger
 
-The registration form now requires an email address. After saving a registration, the site sends a welcome email with the WhatsApp invite configured for the selected hub. If that hub's invite is blank, the email says the team will share it later. SMTP failures do not discard registrations; the site logs the mail error and tells the member to contact the BLAZE team.
+After saving a registration, the site sends a welcome email with the WhatsApp invite configured for the selected hub. If that hub's invite is blank, the email says the team will share it later. SMTP failures do not discard registrations. They are recorded in `logs/mail-errors.log` on the server; the `logs/` directory must be writable by PHP, and its `.htaccess` denies browser access to the log.
 
 ## 1. Create or confirm the sending mailbox
 
@@ -35,7 +35,7 @@ You can change or revoke the invite later in WhatsApp, then replace the matching
 
 ## 4. Upload the mail dependency and code
 
-PHPMailer is included through Composer. Upload the updated site files to `public_html`, including `composer.json`, `composer.lock`, `api/welcome-email.php`, the updated `api/register.php` and `registration.php`, and the generated `vendor/` directory. This project already has `vendor/` generated locally; it is intentionally excluded from Git, so include it in a manual upload or deployment artifact. Confirm this file exists on the server:
+PHPMailer is included through Composer. Upload the updated site files to `public_html`, including `composer.json`, `composer.lock`, `api/welcome-email.php`, the updated `api/register.php` and `registration.php`, the `logs/.htaccess` file, and the generated `vendor/` directory. This project already has `vendor/` generated locally; it is intentionally excluded from Git, so include it in a manual upload or deployment artifact. Confirm this file exists on the server:
 
 ```text
 public_html/vendor/autoload.php
@@ -51,4 +51,4 @@ In hPanel's Emails area, make sure the domain's recommended DNS records (especia
 2. The member receives the welcome email, and the button opens that hub's WhatsApp invite.
 3. A hub with an empty invite still sends a welcome email with the follow-up message.
 
-Check Inbox and Spam/Junk. If no message arrives, review Hostinger's [SMTP error guide](https://www.hostinger.com/support/how-to-fix-smtp-email-sending-errors-on-hostinger/) and the PHP error log in hPanel. Common causes are the wrong email product/SMTP host, a mailbox password typo, a From address that differs from the authenticated mailbox, missing DNS records, or an unuploaded `vendor/` folder. Do not publish SMTP passwords or invite links in screenshots or support messages.
+Check Inbox and Spam/Junk. If no message arrives, download `public_html/logs/mail-errors.log` in File Manager and check Hostinger's [SMTP error guide](https://www.hostinger.com/support/how-to-fix-smtp-email-sending-errors-on-hostinger/). Common causes are the wrong email product/SMTP host, a mailbox password typo, a From address that differs from the authenticated mailbox, missing DNS records, or an unuploaded `vendor/` folder. Do not publish SMTP passwords or invite links in screenshots or support messages.

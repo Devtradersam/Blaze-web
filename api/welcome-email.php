@@ -12,6 +12,16 @@ function blaze_registration_settings(): array
     return $settings;
 }
 
+function blaze_mail_log(string $message): void
+{
+    $logFile = dirname(__DIR__) . '/logs/mail-errors.log';
+    $line = '[' . date(DATE_ATOM) . '] ' . preg_replace('/[\r\n\x00-\x1F\x7F]+/', ' ', $message) . PHP_EOL;
+    $written = @file_put_contents($logFile, $line, FILE_APPEND | LOCK_EX);
+    if ($written === false) {
+        error_log('BLAZE mail log could not be written; check that logs/ is writable. ' . trim($line));
+    }
+}
+
 function send_registration_welcome_email(string $name, string $email, string $hub): bool
 {
     $settings = blaze_registration_settings();
@@ -20,11 +30,9 @@ function send_registration_welcome_email(string $name, string $email, string $hu
 
     if (!is_file($autoload) || empty($smtp['host']) || empty($smtp['username']) || empty($smtp['password'])
         || str_contains((string)$smtp['password'], 'REPLACE_WITH_') || empty($smtp['from_email'])) {
-        error_log('BLAZE welcome email is not configured: check registration-settings.php and vendor/autoload.php.');
+        blaze_mail_log('Email not sent: SMTP settings or vendor/autoload.php are missing or incomplete.');
         return false;
     }
-
-    require_once $autoload;
 
     $links = $settings['whatsapp_links'] ?? [];
     $invite = trim((string)($links[$hub] ?? ''));
@@ -47,6 +55,7 @@ function send_registration_welcome_email(string $name, string $email, string $hu
         : "Your hub: {$hub}\nThe WhatsApp invite is not available yet. The BLAZE team will share it with you soon.";
 
     try {
+        require_once $autoload;
         $mail = new PHPMailer\PHPMailer\PHPMailer(true);
         $mail->isSMTP();
         $mail->Host = (string)$smtp['host'];
@@ -75,7 +84,11 @@ function send_registration_welcome_email(string $name, string $email, string $hu
         $mail->send();
         return true;
     } catch (Throwable $error) {
-        error_log('BLAZE welcome email failed: ' . $error->getMessage());
+        $details = $error->getMessage();
+        foreach ([(string)($smtp['username'] ?? ''), (string)($smtp['password'] ?? ''), (string)($smtp['from_email'] ?? ''), $email] as $privateValue) {
+            if ($privateValue !== '') $details = str_replace($privateValue, '[redacted]', $details);
+        }
+        blaze_mail_log('Welcome email failed: ' . $details);
         return false;
     }
 }

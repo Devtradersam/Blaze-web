@@ -40,10 +40,12 @@ try {
     $_SESSION['last_registration'] = $now;
     require_once __DIR__ . '/welcome-email.php';
     $welcomeSent = send_registration_welcome_email($name, $email, $hub);
-    $message = $welcomeSent
-        ? 'Thank you, ' . $name . '! Your registration was received. Please check your email for the welcome message.'
-        : 'Thank you, ' . $name . '! Your registration was received, but the welcome email could not be sent. Please contact the BLAZE team.';
-    respond(201, ['ok' => true, 'registration_received' => true, 'email_sent' => $welcomeSent, 'message' => $message]);
+    respond(201, [
+        'ok' => true,
+        'registration_received' => true,
+        'email_sent' => $welcomeSent,
+        'message' => 'Thank you for your participation. Complete your registration by checking your email.',
+    ]);
 } catch (Throwable $error) {
     error_log('BLAZE registration failed: ' . $error->getMessage());
     respond(500, ['ok' => false, 'message' => 'We could not save your registration. Please try again shortly.']);
