@@ -44,7 +44,7 @@ try {
         'ok' => true,
         'registration_received' => true,
         'email_sent' => $welcomeSent,
-        'message' => 'Thank you for your participation. Complete your registration by checking your email.',
+        'message' => 'Thank you for your participation. Complete registration by checking email.',
     ]);
 } catch (Throwable $error) {
     error_log('BLAZE registration failed: ' . $error->getMessage());
