@@ -22,7 +22,7 @@ if (isset($_SESSION['last_registration']) && $now - (int)$_SESSION['last_registr
 }
 $name = trim((string)($_POST['name'] ?? ''));
 $phone = trim((string)($_POST['phone'] ?? ''));
-$email = trim((string)($_POST['email'] ?? ''));
+$email = strtolower(trim((string)($_POST['email'] ?? '')));
 $community = trim((string)($_POST['community'] ?? ''));
 $hub = trim((string)($_POST['hub'] ?? ''));
 $involvement = trim((string)($_POST['involvement'] ?? ''));
@@ -36,7 +36,13 @@ if (mb_strlen($community) > 100 || !in_array($hub, $hubs, true) || !in_array($in
 if (($_POST['consent'] ?? '') !== 'yes') respond(422, ['ok' => false, 'message' => 'Please agree to be contacted so we can follow up.']);
 
 try {
-    $stmt = db()->prepare('INSERT INTO registrations (name, phone, email, community, hub, involvement) VALUES (:name, :phone, :email, :community, :hub, :involvement)');
+    $pdo = db();
+    $existing = $pdo->prepare('SELECT id FROM registrations WHERE email = :email LIMIT 1');
+    $existing->execute([':email' => $email]);
+    if ($existing->fetchColumn() !== false) {
+        respond(409, ['ok' => false, 'message' => 'This email address is already registered. Please use a different email address.']);
+    }
+    $stmt = $pdo->prepare('INSERT INTO registrations (name, phone, email, community, hub, involvement) VALUES (:name, :phone, :email, :community, :hub, :involvement)');
     $stmt->execute([':name' => $name, ':phone' => $phone, ':email' => $email ?: null, ':community' => $community ?: null, ':hub' => $hub, ':involvement' => $involvement]);
     $_SESSION['last_registration'] = $now;
     require_once __DIR__ . '/welcome-email.php';
@@ -48,6 +54,12 @@ try {
         'email_error' => $emailResult['error'],
         'message' => 'Thank you for your participation. Complete registration by checking email.',
     ]);
+} catch (PDOException $error) {
+    if ($error->getCode() === '23000') {
+        respond(409, ['ok' => false, 'message' => 'This email address is already registered. Please use a different email address.']);
+    }
+    error_log('BLAZE registration failed: ' . $error->getMessage());
+    respond(500, ['ok' => false, 'message' => 'We could not save your registration. Please try again shortly.']);
 } catch (Throwable $error) {
     error_log('BLAZE registration failed: ' . $error->getMessage());
     respond(500, ['ok' => false, 'message' => 'We could not save your registration. Please try again shortly.']);

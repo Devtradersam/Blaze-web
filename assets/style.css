@@ -160,3 +160,11 @@
 @keyframes registration-popup-countdown{to{transform:scaleX(0)}}
 @media(max-width:520px){.registration-popup-card{padding:42px 25px 34px}.registration-popup-message{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.registration-popup,.registration-popup-card{transition:none}.registration-popup-progress{animation:none}}
+
+/* Orbiting hero tags */
+.hero-art .orbit-tag{top:50%;right:auto;bottom:auto;left:50%;margin:-14px 0 0 -38px;animation:hero-tag-orbit 18s linear infinite;will-change:transform}
+.hero-art .tag-two{animation-delay:-6s}
+.hero-art .tag-three{animation-delay:-12s}
+@keyframes hero-tag-orbit{from{transform:rotate(0deg) translateX(185px) rotate(0deg)}to{transform:rotate(360deg) translateX(185px) rotate(-360deg)}}
+@media(max-width:720px){.hero-art .orbit-tag{margin:-12px 0 0 -34px;animation-name:hero-tag-orbit-mobile}.hero-art .tag-two{animation-delay:-6s}.hero-art .tag-three{animation-delay:-12s}}
+@keyframes hero-tag-orbit-mobile{from{transform:rotate(0deg) translateX(122px) rotate(0deg)}to{transform:rotate(360deg) translateX(122px) rotate(-360deg)}}

@@ -80,5 +80,5 @@ declare(strict_types=1);
 </main>
 <footer class="site-footer"><a class="footer-brand" href="#home"><img src="assets/blaze-logo.jpeg" alt=""><span>BLAZE<span class="brand-period">.</span></span></a><p>A community of possibility.<br>RCCG Oyo 12 · YAYA</p><a class="back-top" href="#home">BACK TO TOP ↑</a><div class="footer-line"></div><span class="copyright">© 2026 BLAZE · BUILT WITH PURPOSE</span><a href="admin.php" class="admin-link">Team access</a></footer>
 <a class="whats-new-bot" href="whats-new.php" aria-label="Check what's new at BLAZE"><span class="whats-new-label">Check what’s new <b>↗</b></span><span class="update-robot" aria-hidden="true"><i class="robot-antenna"></i><i class="robot-head"><b></b><b></b><em></em></i><i class="robot-body">✦</i><i class="robot-arm"></i><i class="robot-leg robot-leg-left"></i><i class="robot-leg robot-leg-right"></i></span></a>
-<script src="assets/app.js" defer></script>
+  <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>" defer></script>
 </body></html>

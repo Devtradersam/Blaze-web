@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS registrations (
     involvement VARCHAR(80) NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
+    UNIQUE KEY registrations_email_unique (email),
     KEY registrations_created_at (created_at),
     KEY registrations_hub (hub)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
