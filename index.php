@@ -9,7 +9,7 @@ declare(strict_types=1);
   <title>BLAZE — Build what comes next</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 </head>
 <body>
 <div class="announcement" aria-label="A new chapter begins — 18 December 2026, Christmas Concert"><div class="announcement-track" aria-hidden="true"><div class="announcement-copy"><?php for ($i = 0; $i < 5; $i++): ?><?php if ($i > 0): ?><span class="announcement-separator">·</span><?php endif; ?><span class="announcement-item"><span class="live-dot"></span><span>A new chapter begins</span><span class="announcement-date">18 December 2026 · Christmas Concert</span></span><?php endfor; ?></div></div></div>
