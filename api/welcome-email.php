@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 function blaze_registration_settings(): array
@@ -28,8 +29,10 @@ function send_registration_welcome_email(string $name, string $email, string $hu
     $smtp = $settings['smtp'] ?? [];
     $autoload = dirname(__DIR__) . '/vendor/autoload.php';
 
-    if (!is_file($autoload) || empty($smtp['host']) || empty($smtp['username']) || empty($smtp['password'])
-        || str_contains((string)$smtp['password'], 'REPLACE_WITH_') || empty($smtp['from_email'])) {
+    if (
+        !is_file($autoload) || empty($smtp['host']) || empty($smtp['username']) || empty($smtp['password'])
+        || str_contains((string)$smtp['password'], 'REPLACE_WITH_') || empty($smtp['from_email'])
+    ) {
         blaze_mail_log('Email not sent: SMTP settings or vendor/autoload.php are missing or incomplete.');
         return ['sent' => false, 'error' => 'Mail setup is incomplete. Check the server SMTP settings and PHPMailer installation.'];
     }
