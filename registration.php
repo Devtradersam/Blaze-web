@@ -22,7 +22,7 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/style.css?v=20261127-2">
+  <link rel="stylesheet" href="assets/style.css?v=<?= filemtime(__DIR__ . '/assets/style.css') ?>">
 </head>
 
 <body class="registration-page">
@@ -59,7 +59,7 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
     <p>A community of possibility.<br>RCCG Oyo 12 · YAYA</p><a class="back-top" href="./">BACK TO BLAZE ↗</a>
     <div class="footer-line"></div><span class="copyright">© 2026 BLAZE · BUILT WITH PURPOSE</span>
   </footer>
-  <script src="assets/app.js?v=20261127-5" defer></script>
+  <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>" defer></script>
 </body>
 
 </html>

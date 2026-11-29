@@ -73,16 +73,28 @@ function send_registration_welcome_email(string $name, string $email, string $hu
         $mail->CharSet = 'UTF-8';
         $mail->setFrom((string)$smtp['from_email'], (string)($smtp['from_name'] ?? 'BLAZE Community'));
         $mail->addAddress($email, $name);
+        $logoPath = dirname(__DIR__) . '/assets/blaze-logo.jpeg';
+        if (is_file($logoPath)) {
+            $mail->addEmbeddedImage($logoPath, 'blaze-logo', 'blaze-logo.jpeg', 'base64', 'image/jpeg');
+        }
         $mail->Subject = 'Welcome to BLAZE — your next step starts here';
         $mail->isHTML(true);
         $mail->Body = '<!doctype html><html><body style="margin:0;background:#f7f5f0;font-family:Arial,sans-serif;color:#171714">'
-            . '<div style="max-width:600px;margin:32px auto;padding:36px 30px;background:#fff">'
-            . '<p style="font-size:12px;letter-spacing:3px;color:#9a6b12;font-weight:bold">BLAZE · RCCG OYO 12</p>'
-            . '<h1 style="font-size:30px;margin:24px 0 14px">Welcome, ' . $safeName . '.</h1>'
-            . '<p style="font-size:16px;line-height:1.7">We’re glad you’re joining a community where young people learn, build and create opportunities together.</p>'
-            . $joinSection
-            . '<p style="font-size:14px;line-height:1.7">We look forward to growing with you.</p>'
-            . '<p style="margin-top:28px">The BLAZE team</p></div></body></html>';
+            . '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f7f5f0;padding:32px 12px"><tr><td align="center">'
+            . '<table role="presentation" width="600" cellspacing="0" cellpadding="0" style="width:100%;max-width:600px;background:#fff;border-radius:12px;overflow:hidden">'
+            . '<tr><td style="background:#171714;padding:25px 32px;border-bottom:4px solid #e9aa25">'
+            . '<table role="presentation" cellspacing="0" cellpadding="0"><tr>'
+            . (is_file($logoPath) ? '<td style="padding-right:14px;vertical-align:middle"><img src="cid:blaze-logo" width="52" height="42" alt="BLAZE" style="display:block;width:52px;height:42px;object-fit:contain;border-radius:6px"></td>' : '')
+            . '<td style="vertical-align:middle;color:#fff;font-size:18px;font-weight:bold;letter-spacing:4px">BLAZE<span style="color:#e9aa25">.</span><br><span style="font-size:9px;letter-spacing:2px;color:#c8c3b6;font-weight:normal">RCCG OYO 12 · YAYA</span></td>'
+            . '</tr></table></td></tr>'
+            . '<tr><td style="padding:38px 36px 34px"><p style="margin:0 0 12px;color:#a27829;font-size:11px;letter-spacing:2px;font-weight:bold">YOUR NEXT CHAPTER STARTS HERE</p>'
+            . '<h1 style="font-size:30px;line-height:1.2;margin:0 0 16px;color:#171714">Welcome, ' . $safeName . '.</h1>'
+            . '<p style="font-size:16px;line-height:1.7;color:#555148;margin:0 0 24px">We’re glad you’re joining a community where young people learn, build and create opportunities together.</p>'
+            . '<div style="padding:18px 20px;background:#f7f5f0;border-left:4px solid #e9aa25;margin:0 0 24px;font-size:15px;line-height:1.7;color:#28261f">' . $joinSection . '</div>'
+            . '<p style="font-size:14px;line-height:1.7;color:#555148;margin:0">We look forward to growing with you.</p>'
+            . '<p style="margin:25px 0 0;color:#171714;font-weight:bold">The BLAZE team</p></td></tr>'
+            . '<tr><td style="padding:16px 36px;background:#f7f5f0;color:#8c877d;font-size:10px;letter-spacing:1px">LEARN · BUILD · GROW TOGETHER</td></tr>'
+            . '</table></td></tr></table></body></html>';
         $mail->AltBody = "Welcome to BLAZE, {$name}.\n\nWe're glad you're joining our community.\n\n{$plainJoin}\n\nThe BLAZE team";
         $mail->send();
         return ['sent' => true, 'error' => null];

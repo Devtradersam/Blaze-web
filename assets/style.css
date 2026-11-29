@@ -140,3 +140,23 @@
 .statement-card p{margin:28px 0 0;color:#77746d;font:500 19px/1.55 var(--display)}
 @media(max-width:720px){.pyp-section{padding:72px 7%}.pyp-inner{grid-template-columns:1fr;gap:34px}.pyp-copy h2{font-size:53px}.pyp-quote{font-size:17px;margin:23px 0}.pyp-portrait{min-height:330px;max-width:390px;width:100%;margin:0 auto}.statement-section{padding:72px 7% 78px}.statement-grid{grid-template-columns:1fr;gap:12px}.statement-card{min-height:155px;padding:22px}.statement-card p{font-size:17px}.quote-orb img{width:64%;height:64%;left:18%;top:18%}}
 @media(prefers-reduced-motion:reduce){.story-rotation-toggle{transition:none}}
+
+/* Full-screen registration confirmation */
+.popup-open{overflow:hidden}
+.registration-popup{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(16,16,15,.78);backdrop-filter:blur(9px);opacity:0;transition:opacity .22s ease}
+.registration-popup.is-open{opacity:1}
+.registration-popup.is-closing{opacity:0}
+.registration-popup-card{position:relative;width:min(100%,490px);padding:45px 42px 40px;overflow:hidden;background:#f7f5f0;border:1px solid rgba(233,170,37,.55);box-shadow:0 28px 90px rgba(0,0,0,.38);text-align:center;transform:translateY(18px) scale(.97);transition:transform .3s cubic-bezier(.2,.75,.25,1)}
+.is-open .registration-popup-card{transform:none}
+.registration-popup-close{position:absolute;top:12px;right:15px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#6f6a60;font-size:28px;line-height:1;cursor:pointer}
+.registration-popup-close:hover{background:#eae6dc;color:#171714}
+.registration-popup-mark{display:grid;place-items:center;width:62px;height:62px;margin:0 auto 22px;border-radius:50%;background:#e9aa25;color:#171714;font-size:28px;box-shadow:0 0 0 8px rgba(233,170,37,.13)}
+.registration-popup-kicker{margin:0 0 12px;color:#9a6b12;font-size:9px;font-weight:700;letter-spacing:.2em}
+.registration-popup-card h2{margin:0 0 14px;font:600 clamp(30px,7vw,40px)/1.1 var(--display);letter-spacing:-.06em}
+.registration-popup-message{max-width:370px;margin:0 auto;color:#68645c;font-size:14px;line-height:1.75}
+.registration-popup-progress{position:absolute;right:0;bottom:0;left:0;height:3px;background:#e9aa25;transform:scaleX(1);transform-origin:left;animation:registration-popup-countdown 5.2s linear forwards}
+.registration-popup.is-warning .registration-popup-mark{background:#24231e;color:#f5c85d}
+.registration-popup.is-warning .registration-popup-progress{background:#b6821b}
+@keyframes registration-popup-countdown{to{transform:scaleX(0)}}
+@media(max-width:520px){.registration-popup-card{padding:42px 25px 34px}.registration-popup-message{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.registration-popup,.registration-popup-card{transition:none}.registration-popup-progress{animation:none}}

@@ -1,25 +1,14 @@
 (() => {
   const awardsGrid = document.querySelector('.story-grid-awards');
-  const rotationToggle = document.querySelector('.story-rotation-toggle');
-  if (awardsGrid && rotationToggle) {
+  if (awardsGrid) {
     const cards = [...awardsGrid.querySelectorAll('.story-card')];
     const photos = cards.map(card => ({
       src: card.querySelector('img').getAttribute('src'),
       alt: card.querySelector('img').alt,
       caption: card.querySelector('figcaption').textContent
     }));
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    let paused = reducedMotion.matches;
-    let hovering = false;
     let timer = null;
     let step = 0;
-
-    const updateToggle = () => {
-      rotationToggle.setAttribute('aria-pressed', String(paused));
-      rotationToggle.setAttribute('aria-label', paused ? 'Play photo rotation' : 'Pause photo rotation');
-      rotationToggle.querySelector('.rotation-icon').textContent = paused ? '▶' : 'Ⅱ';
-      rotationToggle.querySelector('.rotation-label').textContent = paused ? 'Play photos' : 'Pause photos';
-    };
 
     const rotatePhotos = () => {
       step = (step + 1) % photos.length;
@@ -42,28 +31,12 @@
     };
     const startRotation = () => {
       stopRotation();
-      if (!paused && !hovering && !document.hidden) timer = window.setInterval(rotatePhotos, 4800);
+      if (!document.hidden) timer = window.setInterval(rotatePhotos, 3800);
     };
 
-    rotationToggle.addEventListener('click', () => {
-      paused = !paused;
-      updateToggle();
-      startRotation();
-    });
-    if (window.matchMedia('(hover: hover)').matches) {
-      awardsGrid.addEventListener('pointerenter', () => { hovering = true; stopRotation(); });
-      awardsGrid.addEventListener('pointerleave', () => { hovering = false; startRotation(); });
-    }
     document.addEventListener('visibilitychange', startRotation);
-    reducedMotion.addEventListener?.('change', event => {
-      if (event.matches) {
-        paused = true;
-        updateToggle();
-        stopRotation();
-      }
-    });
-    updateToggle();
     awardsGrid.addEventListener('stories:visible', startRotation, { once: true });
+    startRotation();
   }
 
   const storyGrids = document.querySelectorAll('.story-grid');
@@ -115,11 +88,10 @@
         }
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
         const emailFailed = result.email_sent === false;
-        status.textContent = emailFailed
-          ? `Thank you for your participation. Your registration was saved, but the welcome email could not be sent. ${result.email_error || 'Please contact the BLAZE team.'}`
-          : 'Thank you for your participation. Complete registration by checking email.';
-        status.classList.toggle('error', emailFailed);
-        status.classList.add('success');
+        status.textContent = '';
+        showRegistrationPopup(emailFailed
+          ? `Your registration was saved, but the welcome email could not be sent. ${result.email_error || 'Please contact the BLAZE team.'}`
+          : 'Thank you for your participation. Complete registration by checking email.', emailFailed);
         form.reset();
         const token = form.querySelector('[name="csrf_token"]');
         if (token && result.csrf_token) token.value = result.csrf_token;
@@ -131,5 +103,39 @@
         submit.disabled = false;
       }
     });
+  }
+
+  function showRegistrationPopup(message, isWarning) {
+    const overlay = document.createElement('div');
+    overlay.className = 'registration-popup';
+    overlay.setAttribute('role', 'dialog');
+    overlay.setAttribute('aria-modal', 'true');
+    overlay.setAttribute('aria-labelledby', 'registration-popup-title');
+    overlay.innerHTML = '<div class="registration-popup-card"><button class="registration-popup-close" type="button" aria-label="Close message">×</button><span class="registration-popup-mark" aria-hidden="true">✦</span><p class="registration-popup-kicker">BLAZE COMMUNITY</p><h2 id="registration-popup-title"></h2><p class="registration-popup-message"></p><span class="registration-popup-progress" aria-hidden="true"></span></div>';
+    overlay.classList.toggle('is-warning', isWarning);
+    overlay.querySelector('h2').textContent = isWarning ? 'You’re registered.' : 'You’re in.';
+    overlay.querySelector('.registration-popup-message').textContent = message;
+    document.body.append(overlay);
+    document.body.classList.add('popup-open');
+
+    let dismissed = false;
+    let keyHandler;
+    const dismiss = () => {
+      if (dismissed) return;
+      dismissed = true;
+      window.clearTimeout(timer);
+      if (keyHandler) document.removeEventListener('keydown', keyHandler);
+      overlay.classList.add('is-closing');
+      window.setTimeout(() => {
+        overlay.remove();
+        document.body.classList.remove('popup-open');
+      }, 220);
+    };
+    const timer = window.setTimeout(dismiss, 5200);
+    overlay.querySelector('.registration-popup-close').addEventListener('click', dismiss);
+    overlay.addEventListener('click', event => { if (event.target === overlay) dismiss(); });
+    keyHandler = event => { if (event.key === 'Escape') dismiss(); };
+    document.addEventListener('keydown', keyHandler);
+    requestAnimationFrame(() => overlay.classList.add('is-open'));
   }
 })();
