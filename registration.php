@@ -3,7 +3,7 @@
 declare(strict_types=1);
 require_once __DIR__ . '/api/bootstrap.php';
 $csrf = csrf_token();
-$hubs = ['Arts & Creativity', 'Innovation & Tech', 'Financial Literacy', 'Real Estate', 'Trade & Commerce', "I'm still exploring"];
+$hubs = ['Arts & Creativity', 'Innovation & Tech', 'Financial Literacy', 'Real Estate', 'Trade & Commerce', 'Technical Trades and Craftsmanship', 'Research', 'Agricultural', "I'm still exploring"];
 $ways = ['Learn and grow', 'Share my skills', 'Join a project', "I'd like to support", "I'm still exploring"];
 $selectedHub = (string)($_GET['hub'] ?? '');
 $selectedWay = (string)($_GET['involvement'] ?? '');

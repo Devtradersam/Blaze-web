@@ -26,7 +26,7 @@ $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $community = trim((string)($_POST['community'] ?? ''));
 $hub = trim((string)($_POST['hub'] ?? ''));
 $involvement = trim((string)($_POST['involvement'] ?? ''));
-$hubs = ['Arts & Creativity', 'Innovation & Tech', 'Financial Literacy', 'Real Estate', 'Trade & Commerce', "I'm still exploring"];
+$hubs = ['Arts & Creativity', 'Innovation & Tech', 'Financial Literacy', 'Real Estate', 'Trade & Commerce', 'Technical Trades and Craftsmanship', 'Research', 'Agricultural', "I'm still exploring"];
 $ways = ['Learn and grow', 'Share my skills', 'Join a project', "I'd like to support", "I'm still exploring"];
 $digits = preg_replace('/\D+/', '', $phone) ?? '';
 if (mb_strlen($name) < 2 || mb_strlen($name) > 100) respond(422, ['ok' => false, 'message' => 'Please enter your name (2–100 characters).']);
