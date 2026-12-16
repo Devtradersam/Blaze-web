@@ -29,7 +29,7 @@ In that same `registration-settings.php`, edit the `whatsapp_links` list. Paste 
 'Innovation & Tech' => 'https://chat.whatsapp.com/PASTE-THAT-GROUP-INVITE',
 ```
 
-To get a group's link, open its WhatsApp group → tap/click the group name → **Invite via link** → **Copy link**. Repeat for Arts & Creativity, Financial Literacy, Real Estate, and Trade & Commerce. Keep links empty until the group exists. The “I'm still exploring” choice has no group link and tells the member that the BLAZE team will follow up.
+To get a group's link, open its WhatsApp group → tap/click the group name → **Invite via link** → **Copy link**. Repeat for each hub, including Technical Trades and Craftsmanship, Research, and Agricultural. Keep links empty until the group exists.
 
 You can change or revoke the invite later in WhatsApp, then replace the matching URL in `registration-settings.php`.
 

@@ -21,6 +21,5 @@ return [
         'Technical Trades and Craftsmanship' => '',
         'Research' => '',
         'Agricultural' => '',
-        "I'm still exploring" => '',
     ],
 ];
