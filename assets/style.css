@@ -619,6 +619,18 @@ h1 {
     background: linear-gradient(140deg, #6d6884, #38374d)
 }
 
+.hub-craft {
+    background: linear-gradient(140deg, #b87535, #68401f)
+}
+
+.hub-research {
+    background: linear-gradient(140deg, #52718a, #293d50)
+}
+
+.hub-agriculture {
+    background: linear-gradient(140deg, #71804a, #3d4c2c)
+}
+
 .hubs-footnote {
     text-align: center;
     margin: 28px 0 0;

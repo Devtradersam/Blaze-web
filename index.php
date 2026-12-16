@@ -164,7 +164,7 @@ declare(strict_types=1);
           </div>
         </article>
         <article class="leader-card">
-          <div class="leader-photo leader-photo-tech"><img src="assets/images/3.jpg" alt="Oyesanya Samuel, Innovation and Tech hub leader" loading="lazy"></div>
+          <div class="leader-photo leader-photo-tech"><img src="assets/images/innovation-tech-leader.jpg" alt="Oyesanya Samuel, Innovation and Tech hub leader" loading="lazy"></div>
           <div class="leader-info"><span class="leader-hub">INNOVATION &amp; TECH</span>
             <h3>Oyesanya Samuel</h3>
             <p>CEO/Founder, Aether Industries, Food Subscribe, and Million Calls</p>
@@ -191,7 +191,13 @@ declare(strict_types=1);
             <p>Hub leader</p>
           </div>
         </article>
-        <article class="leader-card"><div class="leader-photo leader-photo-craft" role="img" aria-label="Portrait pending for Technical Trades and Craftsmanship hub leader"><span>PHOTO PENDING</span></div><div class="leader-info"><span class="leader-hub">TECHNICAL TRADES &amp; CRAFTSMANSHIP</span><h3>Temitope</h3><p>Hub leader</p></div></article>
+        <article class="leader-card">
+          <div class="leader-photo leader-photo-craft"><img src="assets/images/4.jpeg" alt="Temitope Ajayi, Founder and CEO of Temmydee Technical Company" loading="lazy"></div>
+          <div class="leader-info"><span class="leader-hub">TECHNICAL TRADES &amp; CRAFTSMANSHIP</span>
+            <h3>Temitope Ajayi</h3>
+            <p>Founder/CEO of TEMMYDEE TECHNICAL COMPANY</p>
+          </div>
+        </article>
         <article class="leader-card"><div class="leader-photo leader-photo-research" role="img" aria-label="Portrait pending for Research hub leader"><span>PHOTO PENDING</span></div><div class="leader-info"><span class="leader-hub">RESEARCH</span><h3>Dr. Samson Onyekwelu</h3><p>Hub leader</p></div></article>
         <article class="leader-card"><div class="leader-photo leader-photo-agriculture" role="img" aria-label="Portrait pending for Agricultural hub leader"><span>PHOTO PENDING</span></div><div class="leader-info"><span class="leader-hub">AGRICULTURAL</span><h3>Dr. Adeniji Alajo</h3><p>Hub leader</p></div></article>
       </div>

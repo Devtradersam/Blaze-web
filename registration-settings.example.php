@@ -18,6 +18,9 @@ return [
         'Financial Literacy' => '',
         'Real Estate' => '',
         'Trade & Commerce' => '',
+        'Technical Trades and Craftsmanship' => '',
+        'Research' => '',
+        'Agricultural' => '',
         "I'm still exploring" => '',
     ],
 ];
