@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS registrations (
     involvement VARCHAR(80) NOT NULL,
     province VARCHAR(40) NULL,
     parish VARCHAR(120) NULL,
+    other_details VARCHAR(100) NULL,
     recommended_by VARCHAR(100) NULL,
     age_bracket VARCHAR(10) NULL,
     gender VARCHAR(30) NULL,
