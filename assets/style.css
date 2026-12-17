@@ -145,6 +145,7 @@ select {
     background-image: radial-gradient(rgba(255, 255, 255, .2) .6px, transparent .6px);
     background-size: 5px 5px;
     opacity: .12;
+    z-index: 0;
     pointer-events: none
 }
 
@@ -291,109 +292,27 @@ h1 {
 
 .hero-art {
     position: absolute;
-    width: 520px;
-    height: 520px;
-    right: 8%;
-    top: 50%;
-    transform: translateY(-50%);
-    display: grid;
-    place-items: center
-}
-
-.orbit {
-    position: absolute;
-    border: 1px solid rgba(223, 173, 85, .2);
-    border-radius: 50%
-}
-
-.orbit-one {
-    width: 230px;
-    height: 230px
-}
-
-.orbit-two {
-    width: 365px;
-    height: 365px;
-    border-color: rgba(223, 173, 85, .13)
-}
-
-.orbit-three {
-    width: 495px;
-    height: 495px;
-    border-color: rgba(223, 173, 85, .09)
-}
-
-.sun-core {
-    width: 145px;
-    height: 145px;
-    border-radius: 50%;
-    background: linear-gradient(140deg, #ffcf5a, #cb740f 65%, #73300b);
+    width: 53%;
+    height: 100%;
+    right: 0;
+    top: 0;
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: center;
-    flex-direction: column;
-    color: #18120a;
-    box-shadow: 0 0 72px rgba(224, 150, 29, .32), inset -12px -12px 25px #87390e;
+    background: #fff;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 24% 100%);
+    overflow: hidden;
     z-index: 1
 }
 
-.core-mark {
-    font-family: var(--display);
-    font-size: 60px;
-    line-height: 1;
-    font-weight: 700;
-    letter-spacing: -.1em
-}
-
-.core-caption {
-    font-size: 6px;
-    text-align: center;
-    letter-spacing: .16em;
-    line-height: 1.5;
-    font-weight: 800
-}
-
-.orbit-tag {
-    position: absolute;
-    z-index: 2;
-    background: #1b1a17;
-    border: 1px solid #4f4125;
-    padding: 9px 13px;
-    color: #e7e1d2;
-    font-size: 10px;
-    letter-spacing: .04em
-}
-
-.orbit-tag i {
-    font-style: normal;
-    color: var(--gold);
-    padding-right: 5px
-}
-
-.tag-one {
-    top: 23%;
-    left: 12%
-}
-
-.tag-two {
-    right: 4%;
-    top: 47%
-}
-
-.tag-three {
-    left: 20%;
-    bottom: 18%
-}
-
-.art-caption {
-    position: absolute;
-    bottom: -2px;
-    width: 100%;
-    display: flex;
-    justify-content: space-between;
-    color: #77746c;
-    font-size: 8px;
-    letter-spacing: .18em
+.hero-pyp-portrait {
+    display: block;
+    width: auto;
+    height: 91%;
+    max-width: 92%;
+    object-fit: contain;
+    object-position: center bottom;
+    filter: none
 }
 
 .hero-bottom {
@@ -1109,8 +1028,8 @@ h1 {
     }
 
     .hero-art {
-        right: 1%;
-        transform: translateY(-50%) scale(.83)
+        width: 48%;
+        clip-path: polygon(0 0, 100% 0, 100% 100%, 24% 100%)
     }
 
     .hero-content {
@@ -1235,46 +1154,19 @@ h1 {
     }
 
     .hero-art {
-        width: 350px;
-        height: 350px;
-        right: 50%;
+        width: 100%;
+        height: 310px;
+        right: 0;
         top: auto;
-        bottom: 35px;
-        transform: translateX(50%);
-        opacity: .78
+        bottom: 0;
+        transform: none;
+        clip-path: polygon(18% 0, 100% 0, 100% 100%, 0 100%);
+        opacity: 1
     }
 
-    .orbit-one {
-        width: 150px;
-        height: 150px
-    }
-
-    .orbit-two {
-        width: 250px;
-        height: 250px
-    }
-
-    .orbit-three {
-        width: 340px;
-        height: 340px
-    }
-
-    .sun-core {
-        width: 100px;
-        height: 100px
-    }
-
-    .core-mark {
-        font-size: 42px
-    }
-
-    .hero-art .orbit-tag {
-        font-size: 8px;
-        padding: 7px 9px
-    }
-
-    .art-caption {
-        bottom: 0
+    .hero-pyp-portrait {
+        height: 96%;
+        max-width: 80%
     }
 
     .hero-bottom {
@@ -1533,24 +1425,7 @@ h1 {
     }
 
     .hero-art {
-        width: 310px;
-        height: 310px;
-        bottom: 35px
-    }
-
-    .orbit-three {
-        width: 300px;
-        height: 300px
-    }
-
-    .orbit-two {
-        width: 225px;
-        height: 225px
-    }
-
-    .orbit-one {
-        width: 145px;
-        height: 145px
+        height: 280px
     }
 
     .form-row {
@@ -2357,7 +2232,8 @@ h1 {
 .registration-section .register-intro h1 {
     font-size: clamp(54px, 7vw, 86px);
     line-height: 1;
-    margin: 28px 0 20px
+    margin: 28px 0 20px;
+    color: #171714
 }
 
 .registration-section .register-intro h1 span {
@@ -2446,6 +2322,9 @@ h1 {
     color: #969187;
     margin: -12px 0 0
 }
+
+.registration-form .field-note { font-size: 8px; letter-spacing: .08em; color: #a29c90; font-weight: 500 }
+.registration-form [hidden] { display: none !important }
 
 .registration-form .trap {
     position: absolute;
@@ -2824,7 +2703,8 @@ h1 {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    object-position: center bottom
+    object-position: center bottom;
+    mix-blend-mode: multiply
 }
 
 .pyp-portrait-mark {
@@ -3167,59 +3047,5 @@ h1 {
 
     .registration-popup-progress {
         animation: none
-    }
-}
-
-/* Orbiting hero tags */
-.hero-art .orbit-tag {
-    top: 50%;
-    right: auto;
-    bottom: auto;
-    left: 50%;
-    margin: -14px 0 0 -38px;
-    animation: hero-tag-orbit 18s linear infinite;
-    will-change: transform
-}
-
-.hero-art .tag-two {
-    animation-delay: -6s
-}
-
-.hero-art .tag-three {
-    animation-delay: -12s
-}
-
-@keyframes hero-tag-orbit {
-    from {
-        transform: rotate(0deg) translateX(185px) rotate(0deg)
-    }
-
-    to {
-        transform: rotate(360deg) translateX(185px) rotate(-360deg)
-    }
-}
-
-@media(max-width:720px) {
-    .hero-art .orbit-tag {
-        margin: -12px 0 0 -34px;
-        animation-name: hero-tag-orbit-mobile
-    }
-
-    .hero-art .tag-two {
-        animation-delay: -6s
-    }
-
-    .hero-art .tag-three {
-        animation-delay: -12s
-    }
-}
-
-@keyframes hero-tag-orbit-mobile {
-    from {
-        transform: rotate(0deg) translateX(122px) rotate(0deg)
-    }
-
-    to {
-        transform: rotate(360deg) translateX(122px) rotate(-360deg)
     }
 }

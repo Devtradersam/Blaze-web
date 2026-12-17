@@ -14,7 +14,9 @@ The app uses MySQL through `db.php`; it does not create a database or tables aut
 
 ## Registration welcome email
 
-The registration form requires a valid email address and sends a hub-specific welcome message through SMTP after saving the registration. Copy `registration-settings.example.php` to `registration-settings.php`, add the sending mailbox credentials and WhatsApp invite links, and upload the generated `vendor/` directory with the site files. `registration-settings.php` and `vendor/` are excluded from Git; upload the private settings file separately. See [HOSTINGER_WELCOME_EMAIL_SETUP.md](HOSTINGER_WELCOME_EMAIL_SETUP.md) for the Hostinger steps and exact hub-link fields.
+The registration form requires a valid email address and sends an eligibility-based email through SMTP after saving the registration. Add WhatsApp invite URLs under the three province names in `registration-settings.php`; eligible registrations receive the welcome email and invite, while other registrations receive a thank-you email. Copy `registration-settings.example.php` as a reference, add the sending mailbox credentials, and upload the generated `vendor/` directory with the site files. `registration-settings.php` and `vendor/` are excluded from Git; upload the private settings file separately. See [HOSTINGER_WELCOME_EMAIL_SETUP.md](HOSTINGER_WELCOME_EMAIL_SETUP.md) for SMTP setup.
+
+Before deploying the expanded registration form to an existing database, run [`migrations/2026-12-registration-details.sql`](migrations/2026-12-registration-details.sql) once in phpMyAdmin. New databases get these fields from `schema.sql`.
 
 ## Pages
 

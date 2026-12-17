@@ -24,15 +24,23 @@ $name = trim((string)($_POST['name'] ?? ''));
 $phone = trim((string)($_POST['phone'] ?? ''));
 $email = strtolower(trim((string)($_POST['email'] ?? '')));
 $community = trim((string)($_POST['community'] ?? ''));
+$province = trim((string)($_POST['province'] ?? ''));
+$parish = trim((string)($_POST['parish'] ?? ''));
+$recommendedBy = trim((string)($_POST['recommended_by'] ?? ''));
+$ageBracket = trim((string)($_POST['age_bracket'] ?? ''));
+$gender = trim((string)($_POST['gender'] ?? ''));
 $hub = trim((string)($_POST['hub'] ?? ''));
 $involvement = trim((string)($_POST['involvement'] ?? ''));
 $hubs = ['Arts & Creativity', 'Innovation & Tech', 'Financial Literacy', 'Real Estate', 'Trade & Commerce', 'Technical Trades and Craftsmanship', 'Research', 'Agricultural'];
-$ways = ['Learn and grow', 'Share my skills', 'Join a project', "I'd like to support"];
+$ways = ['Learn and grow (Interest Based)', 'Share my expertise', 'Join a project', "I'd like to support"];
+$provinces = ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25', 'Others'];
+$ages = ['16–24', '25–34', '35–44', '45–50'];
+$genders = ['Female', 'Male', 'Prefer not to say'];
 $digits = preg_replace('/\D+/', '', $phone) ?? '';
 if (mb_strlen($name) < 2 || mb_strlen($name) > 100) respond(422, ['ok' => false, 'message' => 'Please enter your name (2–100 characters).']);
 if (strlen($digits) < 7 || strlen($digits) > 15) respond(422, ['ok' => false, 'message' => 'Please enter a valid phone number.']);
 if ($email === '' || strlen($email) > 254 || !filter_var($email, FILTER_VALIDATE_EMAIL)) respond(422, ['ok' => false, 'message' => 'Please enter a valid email address so we can send your welcome message.']);
-if (mb_strlen($community) > 100 || !in_array($hub, $hubs, true) || !in_array($involvement, $ways, true)) respond(422, ['ok' => false, 'message' => 'Please check the hub and involvement selections.']);
+if (!in_array($province, $provinces, true) || !in_array($ageBracket, $ages, true) || !in_array($gender, $genders, true) || mb_strlen($parish) < 1 || mb_strlen($parish) > 120 || mb_strlen($community) > 100 || ($province === 'Others' && (mb_strlen($recommendedBy) < 1 || mb_strlen($recommendedBy) > 100)) || !in_array($hub, $hubs, true) || !in_array($involvement, $ways, true)) respond(422, ['ok' => false, 'message' => 'Please check your fellowship and registration details.']);
 if (($_POST['consent'] ?? '') !== 'yes') respond(422, ['ok' => false, 'message' => 'Please agree to be contacted so we can follow up.']);
 
 try {
@@ -42,16 +50,18 @@ try {
     if ($existing->fetchColumn() !== false) {
         respond(409, ['ok' => false, 'message' => 'This email address is already registered. Please use a different email address.']);
     }
-    $stmt = $pdo->prepare('INSERT INTO registrations (name, phone, email, community, hub, involvement) VALUES (:name, :phone, :email, :community, :hub, :involvement)');
-    $stmt->execute([':name' => $name, ':phone' => $phone, ':email' => $email ?: null, ':community' => $community ?: null, ':hub' => $hub, ':involvement' => $involvement]);
+    $stmt = $pdo->prepare('INSERT INTO registrations (name, phone, email, community, hub, involvement, province, parish, recommended_by, age_bracket, gender) VALUES (:name, :phone, :email, :community, :hub, :involvement, :province, :parish, :recommended_by, :age_bracket, :gender)');
+    $stmt->execute([':name' => $name, ':phone' => $phone, ':email' => $email ?: null, ':community' => $community ?: null, ':hub' => $hub, ':involvement' => $involvement, ':province' => $province, ':parish' => $parish, ':recommended_by' => $province === 'Others' ? $recommendedBy : null, ':age_bracket' => $ageBracket, ':gender' => $gender]);
     $_SESSION['last_registration'] = $now;
     require_once __DIR__ . '/welcome-email.php';
-    $emailResult = send_registration_welcome_email($name, $email, $hub);
+    $eligible = in_array($province, ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25'], true);
+    $emailResult = send_registration_welcome_email($name, $email, $hub, $eligible, $province);
     respond(201, [
         'ok' => true,
         'registration_received' => true,
         'email_sent' => $emailResult['sent'],
         'email_error' => $emailResult['error'],
+        'eligible' => $eligible,
         'message' => 'Thank you for your participation. Complete registration by checking email.',
     ]);
 } catch (PDOException $error) {

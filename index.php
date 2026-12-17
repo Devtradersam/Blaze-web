@@ -33,20 +33,13 @@ declare(strict_types=1);
       <div class="hero-glow"></div>
       <div class="hero-content">
         <div class="eyebrow"><span class="eyebrow-line"></span> RCCG OYO 12 · YAYA</div>
-        <h1>Turn your<br>potential into <span class="accent-word">purpose<span class="spark">✳</span></span></h1>
+        <h1>Turn your passion<br>to <span class="accent-word">profit</span></h1>
         <p class="hero-copy">A community where young people learn, build and create opportunities together. Your next chapter starts here.</p>
         <div class="hero-actions"><a href="registration.php" class="button button-gold">Find your place <span>↗</span></a><a href="#vision" class="text-link"><span class="play">↓</span> Discover BLAZE</a></div>
         <div class="hero-note"><span class="note-icon">✦</span><span>A vision built on <strong>faith, skill and shared progress.</strong></span></div>
       </div>
       <div class="hero-art" aria-hidden="true">
-        <div class="orbit orbit-one"></div>
-        <div class="orbit orbit-two"></div>
-        <div class="orbit orbit-three"></div>
-        <div class="sun-core"><span class="core-mark">B</span><span class="core-caption">IGNITE WHAT'S<br>POSSIBLE</span></div>
-        <div class="orbit-tag tag-one"><i>✦</i> Learn</div>
-        <div class="orbit-tag tag-two"><i>↗</i> Build</div>
-        <div class="orbit-tag tag-three"><i>◉</i> Belong</div>
-        <div class="art-caption"><span>01 / 05</span><span>GROW WITH PURPOSE</span></div>
+        <img class="hero-pyp-portrait" src="assets/images/community/pyp-portrait.png?v=2" alt="" loading="eager">
       </div>
       <div class="hero-bottom"><span>SCROLL TO EXPLORE</span><span class="scroll-line"></span><span>01 — 05</span></div>
     </section>
@@ -160,7 +153,7 @@ declare(strict_types=1);
           <div class="leader-photo leader-photo-arts"><img src="assets/images/2.webp" alt="Adekunle Fatunde, Arts and Creativity hub leader" loading="lazy"></div>
           <div class="leader-info"><span class="leader-hub">ARTS &amp; CREATIVITY</span>
             <h3>Adekunle Oluwatosin Fatunde</h3>
-            <p>Additional profile details coming soon.</p>
+            <p>Head, Arts an Creativity</p>
           </div>
         </article>
         <article class="leader-card">
@@ -198,13 +191,19 @@ declare(strict_types=1);
             <p>Founder/CEO of TEMMYDEE TECHNICAL COMPANY</p>
           </div>
         </article>
-        <article class="leader-card"><div class="leader-photo leader-photo-research" role="img" aria-label="Portrait pending for Research hub leader"><span>PHOTO PENDING</span></div><div class="leader-info"><span class="leader-hub">RESEARCH</span><h3>Dr. Samson Onyekwelu</h3><p>Hub leader</p></div></article>
+        <article class="leader-card">
+          <div class="leader-photo leader-photo-research"><img src="assets/images/5.jpeg" alt="Onyekwelu Samson Uchechukwu, Research Team Leader" loading="lazy"></div>
+          <div class="leader-info"><span class="leader-hub">BLAZE RESEARCH HUB</span>
+            <h3>Onyekwelu Samson Uchechukwu (PhD)</h3>
+            <p>Research Team Leader</p>
+          </div>
+        </article>
         <article class="leader-card"><div class="leader-photo leader-photo-agriculture" role="img" aria-label="Portrait pending for Agricultural hub leader"><span>PHOTO PENDING</span></div><div class="leader-info"><span class="leader-hub">AGRICULTURAL</span><h3>Dr. Adeniji Alajo</h3><p>Hub leader</p></div></article>
       </div>
     </section>
     <section class="pyp-section" aria-labelledby="pyp-title">
       <div class="pyp-inner">
-        <figure class="pyp-portrait"><img src="assets/images/community/pyp-portrait.png?v=2" alt="BLAZE PYP in a navy suit" loading="lazy"></figure>
+        <figure class="pyp-portrait"><img src="pyp.png?v=1" alt="BLAZE Provincial Youth Pastor" loading="lazy"></figure>
         <div class="pyp-copy">
           <div class="section-kicker">From Provincial Youth Pastor’s desk</div>
           <h2 id="pyp-title">The PYP<br><span>speech.</span></h2>

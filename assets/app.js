@@ -88,10 +88,11 @@
         }
         if (!response.ok || !result.ok) throw new Error(result.message || 'Please try again.');
         const emailFailed = result.email_sent === false;
+        const eligible = result.eligible !== false;
         status.textContent = '';
         showRegistrationPopup(emailFailed
-          ? `Your registration was saved, but the welcome email could not be sent. ${result.email_error || 'Please contact the BLAZE team.'}`
-          : 'Thank you for your participation. Complete registration by checking email.', emailFailed);
+          ? `Your registration was saved, but the ${eligible ? 'welcome' : 'thank-you'} email could not be sent. ${result.email_error || 'Please contact the BLAZE team.'}`
+          : eligible ? 'Thank you for registering. Check your email for your next step.' : 'Thank you for your participation. We appreciate your interest in BLAZE.', emailFailed, eligible);
         form.reset();
         const token = form.querySelector('[name="csrf_token"]');
         if (token && result.csrf_token) token.value = result.csrf_token;
@@ -105,7 +106,7 @@
     });
   }
 
-  function showRegistrationPopup(message, isWarning) {
+  function showRegistrationPopup(message, isWarning, eligible = true) {
     const overlay = document.createElement('div');
     overlay.className = 'registration-popup';
     overlay.setAttribute('role', 'dialog');
@@ -113,7 +114,7 @@
     overlay.setAttribute('aria-labelledby', 'registration-popup-title');
     overlay.innerHTML = '<div class="registration-popup-card"><button class="registration-popup-close" type="button" aria-label="Close message">×</button><span class="registration-popup-mark" aria-hidden="true">✦</span><p class="registration-popup-kicker">BLAZE COMMUNITY</p><h2 id="registration-popup-title"></h2><p class="registration-popup-message"></p><span class="registration-popup-progress" aria-hidden="true"></span></div>';
     overlay.classList.toggle('is-warning', isWarning);
-    overlay.querySelector('h2').textContent = isWarning ? 'You’re registered.' : 'You’re in.';
+    overlay.querySelector('h2').textContent = isWarning ? 'You’re registered.' : eligible ? 'You’re in.' : 'Thank you.';
     overlay.querySelector('.registration-popup-message').textContent = message;
     document.body.append(overlay);
     document.body.classList.add('popup-open');

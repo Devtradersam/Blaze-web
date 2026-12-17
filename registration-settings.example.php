@@ -13,6 +13,9 @@ return [
         'from_name' => 'BLAZE Community',
     ],
     'whatsapp_links' => [
+        'RCCG OYO 12' => '',
+        'RCCG OYO 22' => '',
+        'RCCG OYO 25' => '',
         'Arts & Creativity' => '',
         'Innovation & Tech' => '',
         'Financial Literacy' => '',

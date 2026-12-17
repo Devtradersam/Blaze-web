@@ -4,7 +4,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/api/bootstrap.php';
 $csrf = csrf_token();
 $hubs = ['Arts & Creativity', 'Innovation & Tech', 'Financial Literacy', 'Real Estate', 'Trade & Commerce', 'Technical Trades and Craftsmanship', 'Research', 'Agricultural'];
-$ways = ['Learn and grow', 'Share my skills', 'Join a project', "I'd like to support"];
+$ways = ['Learn and grow (Interest Based)', 'Share my expertise', 'Join a project', "I'd like to support"];
+$provinces = ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25', 'Others'];
+$ages = ['16–24', '25–34', '35–44', '45–50'];
 $selectedHub = (string)($_GET['hub'] ?? '');
 $selectedWay = (string)($_GET['involvement'] ?? '');
 if (!in_array($selectedHub, $hubs, true)) $selectedHub = '';
@@ -39,9 +41,13 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
       </div>
       <form id="registration-form" class="registration-form" action="api/register.php" method="post">
         <input type="hidden" name="csrf_token" value="<?= e($csrf) ?>">
-        <div class="form-row"><label>YOUR NAME<input name="name" autocomplete="name" placeholder="e.g. Tolu Adebayo" required maxlength="100"></label><label>PHONE NUMBER<input name="phone" autocomplete="tel" type="tel" placeholder="e.g. 080 1234 5678" required maxlength="30"></label></div>
+        <div class="form-row"><label>YOUR NAME<input name="name" autocomplete="name" placeholder="e.g. Tolu Adebayo" required maxlength="100"></label><label>PHONE NUMBER <span class="field-note">(ACTIVE ON WHATSAPP)</span><input name="phone" autocomplete="tel" type="tel" placeholder="e.g. 080 1234 5678" required maxlength="30"></label></div>
         <label>EMAIL ADDRESS<input name="email" autocomplete="email" type="email" placeholder="you@example.com" required maxlength="254"></label>
-        <div class="form-row"><label>YOUR AREA / COMMUNITY<input name="community" placeholder="Where are you based?" maxlength="100"></label><label>CHOOSE A HUB<select name="hub" required>
+        <div class="form-row"><label>WHERE DO YOU FELLOWSHIP? (PROVINCE)<select name="province" id="province" required><option value="">Select a province</option><?php foreach ($provinces as $province): ?><option value="<?= e($province) ?>"><?= e($province) ?></option><?php endforeach; ?></select></label><label>PARISH<input name="parish" placeholder="Enter your parish" required maxlength="120"></label></div>
+        <div class="form-row"><label>AGE BRACKET<select name="age_bracket" required><option value="">Select your age bracket</option><?php foreach ($ages as $age): ?><option value="<?= e($age) ?>"><?= e($age) ?></option><?php endforeach; ?></select></label><label>GENDER<select name="gender" required><option value="">Select gender</option><option value="Female">Female</option><option value="Male">Male</option><option value="Prefer not to say">Prefer not to say</option></select></label></div>
+        <label id="recommended-by-wrap" hidden>RECOMMENDED BY<input name="recommended_by" placeholder="Name of the person who recommended you" maxlength="100"></label>
+        <label>YOUR AREA / COMMUNITY <span class="field-note">(OPTIONAL)</span><input name="community" placeholder="Where are you based?" maxlength="100"></label>
+        <div class="form-row"><label>CHOOSE A HUB<select name="hub" required>
               <option value="">Select a hub</option><?php foreach ($hubs as $hub): ?><option value="<?= e($hub) ?>" <?= $selectedHub === $hub ? 'selected' : '' ?>><?= e($hub) ?></option><?php endforeach; ?>
             </select></label></div>
         <label>HOW WOULD YOU LIKE TO GET INVOLVED?<select name="involvement" required>
@@ -60,6 +66,7 @@ if (!in_array($selectedWay, $ways, true)) $selectedWay = '';
     <div class="footer-line"></div><span class="copyright">© 2026 BLAZE · BUILT WITH PURPOSE</span>
   </footer>
   <script src="assets/app.js?v=<?= filemtime(__DIR__ . '/assets/app.js') ?>" defer></script>
+  <script>document.addEventListener('DOMContentLoaded',()=>{const province=document.querySelector('#province'),wrap=document.querySelector('#recommended-by-wrap'),field=wrap.querySelector('input');province.addEventListener('change',()=>{const show=province.value==='Others';wrap.hidden=!show;field.required=show;if(!show)field.value='';});});</script>
 </body>
 
 </html>
