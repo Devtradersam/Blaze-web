@@ -56,10 +56,8 @@ try {
     $_SESSION['last_registration'] = $now;
     require_once __DIR__ . '/welcome-email.php';
     $eligibleProvince = in_array($province, ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25'], true);
-    $eligibleAge = $ageBracket === '16–24';
-    $eligible = $eligibleProvince && $eligibleAge;
-    $reason = !$eligibleAge ? 'age' : (!$eligibleProvince ? 'worship' : '');
-    $emailResult = send_registration_welcome_email($name, $email, $hub, $eligible, $province, $reason);
+    $eligible = $eligibleProvince;
+    $emailResult = send_registration_welcome_email($name, $email, $hub, $eligible, $province);
     respond(201, [
         'ok' => true,
         'registration_received' => true,
