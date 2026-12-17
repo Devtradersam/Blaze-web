@@ -55,8 +55,11 @@ try {
     $stmt->execute([':name' => $name, ':phone' => $phone, ':email' => $email ?: null, ':community' => $community ?: null, ':hub' => $hub, ':involvement' => $involvement, ':province' => $province, ':parish' => $province === 'Others' ? null : $parish, ':other_details' => $province === 'Others' ? $otherDetails : null, ':recommended_by' => $province === 'Others' ? $recommendedBy : null, ':age_bracket' => $ageBracket, ':gender' => $gender]);
     $_SESSION['last_registration'] = $now;
     require_once __DIR__ . '/welcome-email.php';
-    $eligible = in_array($province, ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25'], true);
-    $emailResult = send_registration_welcome_email($name, $email, $hub, $eligible, $province);
+    $eligibleProvince = in_array($province, ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25'], true);
+    $eligibleAge = $ageBracket === '16–24';
+    $eligible = $eligibleProvince && $eligibleAge;
+    $reason = !$eligibleAge ? 'age' : (!$eligibleProvince ? 'worship' : '');
+    $emailResult = send_registration_welcome_email($name, $email, $hub, $eligible, $province, $reason);
     respond(201, [
         'ok' => true,
         'registration_received' => true,

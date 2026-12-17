@@ -1,3 +1,5 @@
 /registration-settings.php
+/db.php
 /vendor/
 /logs/mail-errors.log
+.DS_Store

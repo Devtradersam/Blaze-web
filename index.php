@@ -198,7 +198,7 @@ declare(strict_types=1);
             <p>Research Team Leader</p>
           </div>
         </article>
-        <article class="leader-card"><div class="leader-photo leader-photo-agriculture" role="img" aria-label="Portrait pending for Agricultural hub leader"><span>PHOTO PENDING</span></div><div class="leader-info"><span class="leader-hub">AGRICULTURAL</span><h3>Dr. Adeniji Alajo</h3><p>Hub leader</p></div></article>
+        <article class="leader-card"><div class="leader-photo leader-photo-agriculture"><img src="assets/images/6.jpeg" alt="Dr. Adeniyi Ayoola Alajo, Agriculture and Livestock hub leader" loading="lazy"></div><div class="leader-info"><span class="leader-hub">AGRICULTURE &amp; LIVESTOCK</span><h3>Dr. Adeniyi Ayoola Alajo</h3><p>Director, Bornholm Prime International Limited</p></div></article>
       </div>
     </section>
     <section class="pyp-section" aria-labelledby="pyp-title">

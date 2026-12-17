@@ -23,7 +23,7 @@ function blaze_mail_log(string $message): void
     }
 }
 
-function send_registration_welcome_email(string $name, string $email, string $hub, bool $eligible = true, string $province = ''): array
+function send_registration_welcome_email(string $name, string $email, string $hub, bool $eligible = true, string $province = '', string $ineligibilityReason = ''): array
 {
     $settings = blaze_registration_settings();
     $smtp = $settings['smtp'] ?? [];
@@ -79,12 +79,18 @@ function send_registration_welcome_email(string $name, string $email, string $hu
         }
         $mail->Subject = $eligible ? 'Welcome to BLAZE — your next step starts here' : 'Thank you for participating with BLAZE';
         $mail->isHTML(true);
+        $ineligibleHtml = $ineligibilityReason === 'age'
+            ? "Unfortunately, your age doesn't meet our current eligibility requirements. Kindly keep in touch to get updates from us on other possible offers or opportunities."
+            : 'Unfortunately, your current place of worship entry doesn\'t meet our current eligibility requirements. Kindly keep in touch to get updates from us on other possible offers or opportunities.';
+        $ineligibleText = $ineligibilityReason === 'age'
+            ? "Unfortunately, your age doesn't meet our current eligibility requirements.\nKindly keep in touch to get updates from us on other possible offers or opportunities."
+            : "Unfortunately, your current place of worship entry doesn't meet our current eligibility requirements.\nKindly keep in touch to get updates from us on other possible offers or opportunities.";
         $messageContent = $eligible
             ? '<p style="font-size:16px;line-height:1.7;color:#555148;margin:0 0 24px">We’re glad you’re joining a community where young people learn, build and create opportunities together.</p><div style="padding:18px 20px;background:#f7f5f0;border-left:4px solid #e9aa25;margin:0 0 24px;font-size:15px;line-height:1.7;color:#28261f">' . $joinSection . '</div><p style="font-size:14px;line-height:1.7;color:#555148;margin:0">We look forward to growing with you.</p>'
-            : '<p style="font-size:16px;line-height:1.7;color:#555148;margin:0 0 24px">Thank you for your interest and for taking the time to participate in BLAZE registration. We appreciate you sharing your details with us.</p><p style="font-size:14px;line-height:1.7;color:#555148;margin:0">Thank you for your participation. We wish you the very best.</p>';
+            : '<p style="font-size:16px;line-height:1.7;color:#555148;margin:0">' . htmlspecialchars($ineligibleHtml, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '</p>';
         $plainContent = $eligible
             ? "We're glad you're joining our community.\n\n{$plainJoin}\n\nWe look forward to growing with you."
-            : 'Thank you for your interest and for taking the time to participate in BLAZE registration. We appreciate you sharing your details with us.';
+            : $ineligibleText;
         $emailHeading = $eligible ? 'Welcome, ' . $safeName . '.' : 'Thank you, ' . $safeName . '.';
         $emailKicker = $eligible ? 'YOUR NEXT CHAPTER STARTS HERE' : 'BLAZE COMMUNITY REGISTRATION';
         $mail->Body = '<!doctype html><html><body style="margin:0;background:#f7f5f0;font-family:Arial,sans-serif;color:#171714">'
