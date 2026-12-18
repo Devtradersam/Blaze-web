@@ -164,10 +164,10 @@ declare(strict_types=1);
           </div>
         </article>
         <article class="leader-card">
-          <div class="leader-photo leader-photo-money" role="img" aria-label="Portrait to be added for the Financial Literacy hub leader"><span>PHOTO</span></div>
+          <div class="leader-photo leader-photo-money"><img src="assets/images/7.jpeg" alt="Paul Oni-Sany, Head of Finance and Financial Literacy hub leader" loading="lazy"></div>
           <div class="leader-info"><span class="leader-hub">FINANCIAL LITERACY</span>
-            <h3>Paul</h3>
-            <p>Hub leader</p>
+            <h3>Paul Oni-Sany</h3>
+            <p>Head of Finance</p>
           </div>
         </article>
         <article class="leader-card">
