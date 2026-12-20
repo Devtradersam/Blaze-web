@@ -34,13 +34,28 @@ if (isset($_GET['logout'])) {
 $loggedIn = !empty($_SESSION['admin_authenticated']);
 $csrf = csrf_token();
 $updateError = '';
-if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['create_update', 'toggle_update', 'delete_update'], true)) {
+$emailNotice = '';
+if ($loggedIn && $_SERVER['REQUEST_METHOD'] === 'POST' && in_array($_POST['action'] ?? '', ['create_update', 'toggle_update', 'delete_update', 'resend_welcome_email'], true)) {
     if (!csrf_valid($_POST['csrf_token'] ?? null)) {
         $updateError = 'This form expired. Refresh and try again.';
     } else {
         $pdo = db();
         $action = (string)$_POST['action'];
-        if ($action === 'create_update') {
+        if ($action === 'resend_welcome_email') {
+            $stmt = $pdo->prepare('SELECT name, email, hub, province FROM registrations WHERE id = :id LIMIT 1');
+            $stmt->execute([':id' => (int)($_POST['id'] ?? 0)]);
+            $registration = $stmt->fetch();
+            if (!$registration) {
+                $emailNotice = 'Registration not found.';
+            } elseif (empty($registration['email']) || !filter_var((string)$registration['email'], FILTER_VALIDATE_EMAIL)) {
+                $emailNotice = 'This registration does not have a valid email address.';
+            } else {
+                require_once __DIR__ . '/api/welcome-email.php';
+                $eligible = in_array($registration['province'], ['RCCG OYO 12', 'RCCG OYO 22', 'RCCG OYO 25'], true);
+                $result = send_registration_welcome_email((string)$registration['name'], (string)$registration['email'], (string)$registration['hub'], $eligible, (string)$registration['province']);
+                $emailNotice = $result['sent'] ? 'Welcome email sent to ' . $registration['email'] . '.' : 'Email could not be sent: ' . (string)$result['error'];
+            }
+        } elseif ($action === 'create_update') {
             $title = trim((string)($_POST['title'] ?? ''));
             $body = trim((string)($_POST['body'] ?? ''));
             if ($title === '' || mb_strlen($title) > 140 || $body === '' || mb_strlen($body) > 12000) {
@@ -146,6 +161,7 @@ function adminDate(string $date): string { $time = strtotime($date); return $tim
 <section class="metric-grid"><article class="metric metric-dark"><span>TOTAL REGISTRATIONS</span><strong><?= number_format($total) ?></strong><small>All submissions received</small><b class="metric-mark">↗</b></article><article class="metric"><span>RECEIVED TODAY</span><strong><?= number_format($today) ?></strong><small>New registrations today</small><b class="metric-mark">✳</b></article><article class="metric"><span>HUBS REPRESENTED</span><strong><?= count($hubCounts) ?></strong><small>With at least one registration</small><b class="metric-mark">⌘</b></article></section>
 <section class="hub-summary"><div class="summary-head"><div><div class="eyebrow">COMMUNITY SNAPSHOT</div><h2>Interest by hub</h2></div><span><?= count($hubCounts) ?> active <?= count($hubCounts) === 1 ? 'hub' : 'hubs' ?></span></div><?php if (!$hubCounts): ?><p class="empty-note">Hub interest will show here when registrations come in.</p><?php else: $maxHub = max(array_map(static fn($r) => (int)$r['total'], $hubCounts)); ?><div class="hub-bars"><?php foreach ($hubCounts as $item): ?><div class="hub-bar-row"><span><?= e($item['hub']) ?></span><div class="bar-track"><i style="width:<?= max(5, (int)round(((int)$item['total'] / $maxHub) * 100)) ?>%"></i></div><strong><?= (int)$item['total'] ?></strong></div><?php endforeach; ?></div><?php endif; ?></section>
 <section class="people-section"><div class="people-heading"><div><div class="eyebrow">THE PEOPLE</div><h2>Latest registrations</h2></div><span><?= count($registrations) ?> shown<?= $total > 250 ? ' · latest 250' : '' ?></span></div><form class="filters" method="get"><label class="search-box"><span>⌕</span><input type="search" name="q" value="<?= e($query) ?>" placeholder="Search name, phone, email…"></label><select name="hub"><option value="">All hubs</option><?php foreach (['Arts & Creativity','Innovation & Tech','Financial Literacy','Real Estate','Trade & Commerce','Technical Trades and Craftsmanship','Research','Agricultural'] as $option): ?><option value="<?= e($option) ?>" <?= $hubFilter === $option ? 'selected' : '' ?>><?= e($option) ?></option><?php endforeach; ?></select><button type="submit">Filter</button><?php if ($hubFilter || $query): ?><a href="admin.php">Clear</a><?php endif; ?></form>
-<div class="table-wrap"><table><thead><tr><th>NAME</th><th>CONTACT</th><th>FELLOWSHIP</th><th>AGE / GENDER</th><th>HUB / INTEREST</th><th>REGISTERED</th></tr></thead><tbody><?php foreach ($registrations as $r): ?><tr><td><strong><?= e($r['name']) ?></strong><small><?= e($r['community'] ?: 'Area not provided') ?> · <?= e($r['parish'] ?: 'Parish not provided') ?></small><?php if ($r['other_details']): ?><small>Others: <?= e($r['other_details']) ?></small><?php endif; ?><?php if ($r['recommended_by']): ?><small>Recommended by <?= e($r['recommended_by']) ?></small><?php endif; ?></td><td><a href="tel:<?= e($r['phone']) ?>"><?= e($r['phone']) ?></a><?php if ($r['email']): ?><small><a href="mailto:<?= e($r['email']) ?>"><?= e($r['email']) ?></a></small><?php endif; ?></td><td><span class="hub-pill"><?= e($r['province'] ?: '—') ?></span></td><td><?= e($r['age_bracket'] ?: '—') ?><small><?= e($r['gender'] ?: '') ?></small></td><td><?= e($r['hub']) ?><small><?= e($r['involvement']) ?></small></td><td class="date-cell"><?= e(adminDate((string)$r['created_at'])) ?></td></tr><?php endforeach; ?><?php if (!$registrations): ?><tr><td colspan="6" class="empty-table"><?= $total === 0 ? 'No registrations yet. New people will appear here when they submit the form.' : 'No registrations match those filters.' ?></td></tr><?php endif; ?></tbody></table></div></section>
+<?php if ($emailNotice): ?><div class="notice email-notice" role="status"><?= e($emailNotice) ?></div><?php endif; ?>
+<div class="table-wrap"><table><thead><tr><th>NAME</th><th>CONTACT</th><th>FELLOWSHIP</th><th>AGE / GENDER</th><th>HUB / INTEREST</th><th>REGISTERED</th><th>EMAIL</th></tr></thead><tbody><?php foreach ($registrations as $r): ?><tr><td><strong><?= e($r['name']) ?></strong><small><?= e($r['community'] ?: 'Area not provided') ?> · <?= e($r['parish'] ?: 'Parish not provided') ?></small><?php if ($r['other_details']): ?><small>Others: <?= e($r['other_details']) ?></small><?php endif; ?><?php if ($r['recommended_by']): ?><small>Recommended by <?= e($r['recommended_by']) ?></small><?php endif; ?></td><td><a href="tel:<?= e($r['phone']) ?>"><?= e($r['phone']) ?></a><?php if ($r['email']): ?><small><a href="mailto:<?= e($r['email']) ?>"><?= e($r['email']) ?></a></small><?php endif; ?></td><td><span class="hub-pill"><?= e($r['province'] ?: '—') ?></span></td><td><?= e($r['age_bracket'] ?: '—') ?><small><?= e($r['gender'] ?: '') ?></small></td><td><?= e($r['hub']) ?><small><?= e($r['involvement']) ?></small></td><td class="date-cell"><?= e(adminDate((string)$r['created_at'])) ?></td><td><?php if ($r['email']): ?><form method="post" onsubmit="return confirm('Resend this welcome email?')"><input type="hidden" name="csrf_token" value="<?= e($csrf) ?>"><input type="hidden" name="action" value="resend_welcome_email"><input type="hidden" name="id" value="<?= (int)$r['id'] ?>"><button class="resend-button" type="submit">Resend email</button></form><?php else: ?><span>—</span><?php endif; ?></td></tr><?php endforeach; ?><?php if (!$registrations): ?><tr><td colspan="7" class="empty-table"><?= $total === 0 ? 'No registrations yet. New people will appear here when they submit the form.' : 'No registrations match those filters.' ?></td></tr><?php endif; ?></tbody></table></div></section>
 <footer class="dash-footer"><span>© 2026 BLAZE · RCCG OYO 12</span><a href="./">View public website ↗</a></footer></main>
 <?php endif; ?></body></html>
